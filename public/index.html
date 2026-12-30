@@ -506,7 +506,7 @@ new MutationObserver(()=>document.querySelectorAll('input[type=range]').forEach(
 <script>
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}if(k==='riwayat3'||k==='simpan3')jadwalPamer()}};
 let tundaPamer;const jadwalPamer=()=>{clearTimeout(tundaPamer);tundaPamer=setTimeout(()=>{const p=akun?.privasi;if(p&&(p.riwayat||p.favorit))kirimPrivasi().catch(()=>{})},3000)};
-const dataPamer=()=>({riwayat:Object.entries(riwayat).reverse().slice(0,20).map(([id,r])=>({id,judul:r.judul,n:r.n})),favorit:simpan.slice(-20).reverse().map(c=>({id:c.id,judul:c.judul}))});
+const dataPamer=()=>({riwayat:Object.entries(riwayat).reverse().slice(0,20).map(([id,r])=>({id,judul:r.judul,n:r.n,t:r.t})),jumlah:{riwayat:Object.keys(riwayat).length,favorit:simpan.length},favorit:simpan.slice(-20).reverse().map(c=>({id:c.id,judul:c.judul}))});
 const kirimPrivasi=async(ubah={})=>{akun=(await kirimAkun('/api/privasi',{...ubah,data:dataPamer()})).user};
 const akar=document.documentElement;
 const gelap=()=>akar.dataset.theme?akar.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
@@ -1022,8 +1022,18 @@ app.innerHTML=kepala('')+muat;
 try{const r=await fetch('/api/u/'+pid);if(!r.ok)throw 0;const d=await r.json();if(no!==urutan)return;
 const balik=`<div class="atas"><a class="ikon" href="#beranda" aria-label="Kembali">${ik('kembali')}</a></div>`;
 if(d.tertutup){app.innerHTML=balik+'<p class="mute pfKosong">Profil ini privat.</p>';return}
-const bagian=(judul,l)=>`<h2>${judul}</h2>`+(!l?'<p class="mute">Disembunyikan.</p>':!l.length?'<p class="mute">Masih kosong.</p>':`<div class="rak">${l.map(c=>`<a href="#komik-${esc(c.id)}">${cover({judul:c.judul,cover:'/cover/'+encodeURIComponent(c.id)})}<small>${esc(c.judul)}</small>${c.n?`<span class="mute">Ch. ${esc(c.n)}</span>`:''}</a>`).join('')}</div>`);
-app.innerHTML=balik+`<div class="pfAtas"><div class="pfFoto">${bingkai(d.border,d.foto,d.nama)}</div><h2 data-asli>${esc(d.nama)}</h2><div class="pfChip">${chipLv(Math.floor(d.xp/50)+1)}</div></div>`+bagian('Riwayat',d.riwayat)+bagian('Favorit',d.favorit)}
+const nama=d.nama||'Pembaca',ava=d.foto?`<img src="${esc(d.foto)}" alt="">`:esc(nama[0].toUpperCase());
+const kartu=(c,ket,href,tombol)=>`<article class="pfPos"><header><span class="pfMini">${ava}</span><div><b data-asli>${esc(nama)}</b></div><small>${lalu(c.t)}</small></header><a class="pfKomik" href="${href}">${cover({judul:c.judul,cover:'/cover/'+encodeURIComponent(c.id)})}<div><b>${esc(c.judul)}</b><small>${ket}</small></div></a><a class="pfLanjut" href="${href}"><i></i><span>${tombol}</span></a></article>`;
+const riw=(d.riwayat||[]).map(c=>c.n?kartu(c,'Chapter '+esc(c.n),`#baca-${esc(c.n)}-${esc(c.id)}`,'Baca juga'):kartu(c,'',`#komik-${esc(c.id)}`,'Lihat komik')).join('');
+const fav=(d.favorit||[]).map(c=>kartu(c,'Komik tersimpan',`#komik-${esc(c.id)}`,'Lihat komik')).join('');
+const kosong=t=>`<p class="mute pfKosong">${t}</p>`,isiTab=(l,html,apa)=>!l?kosong(apa+' disembunyikan.'):html||kosong(apa+' masih kosong.');
+let tab='semua';
+const gambarUlang=()=>{app.innerHTML=balik+`<div class="pfAtas"><div class="pfFoto">${bingkai(d.border,d.foto,d.nama)}</div><h2 data-asli>${esc(nama)}</h2><div class="pfChip">${chipLv(Math.floor(d.xp/50)+1)}</div>
+<div class="pfAngka">${[[d.xp,'exp'],[d.chapter,'chapter'],[d.komik,'komik'],[d.jumlahFavorit,'favorit']].map(([v,t])=>`<div><b>${v??'-'}</b><small>${t}</small></div>`).join('')}</div></div>
+<div class="pfTab">${[['semua','Semua'],['favorit','Favorit'],['riwayat','Riwayat']].map(([k,t])=>`<button data-t="${k}" class="${k===tab?'aktif':''}">${t}</button>`).join('')}</div>
+${tab==='favorit'?isiTab(d.favorit,fav,'Favorit'):tab==='riwayat'?isiTab(d.riwayat,riw,'Riwayat'):(riw+fav)||kosong(!d.riwayat&&!d.favorit?'Aktivitas disembunyikan.':'Belum ada aktivitas.')}`;
+app.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{tab=x.dataset.t;gambarUlang()})};
+gambarUlang()}
 catch{if(no===urutan)gagal(app)}}
 addEventListener('click',e=>{const x=e.target.closest('[data-u]');if(x?.dataset.u)location.hash='u-'+x.dataset.u});
 // Warna tema: [nama, warna utama terang, warna utama gelap]
