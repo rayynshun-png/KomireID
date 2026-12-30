@@ -77,7 +77,7 @@ export const pantauPrivasi = (f) => { saatPrivasi = f; };
 // Hanya id, judul, dan nomor chapter yang disimpan, maksimal 20.
 const daftarPamer = (l) => (Array.isArray(l) ? l : []).slice(0, 20)
   .filter((x) => x && /^[\w%-]{1,180}$/.test(x.id))
-  .map((x) => ({ id: x.id, judul: String(x.judul || '').slice(0, 150), ...(Number.isFinite(Number(x.n)) && x.n !== undefined ? { n: String(x.n).slice(0, 10) } : {}) }));
+  .map((x) => ({ id: x.id, judul: String(x.judul || '').slice(0, 150), ...(Number.isFinite(Number(x.n)) && x.n !== undefined ? { n: String(x.n).slice(0, 10) } : {}), ...(Number.isFinite(x.t) ? { t: x.t } : {}) }));
 const pribadi = (u) => u && { ...asli(u), privasi: privasi(u), koin: u.koin, punya: u.punya, admin: owner(u) };
 const tanggal = () => new Date(Date.now()+7*3600000).toISOString().slice(0,10);
 const TAHAP_BACA = [1,5,10,15,20,25,30,35,40,45,50,55,60];
@@ -148,6 +148,9 @@ export async function akun(req, res, path) {
     for (const k of ['riwayat', 'favorit']) {
       if (!p[k]) delete u.pamer[k];
       else if (d.data?.[k]) u.pamer[k] = daftarPamer(d.data[k]);
+      const jml = d.data?.jumlah?.[k];
+      if (p[k] && Number.isInteger(jml) && jml >= 0) (u.pamer.jumlah ||= {})[k] = Math.min(jml, 100000);
+      else if (!p[k]) delete u.pamer.jumlah?.[k];
     }
     simpan();
     saatPrivasi(idDari(u), publik(u));
@@ -157,7 +160,8 @@ export async function akun(req, res, path) {
     if (!u || !privasi(u).profil) kirim(res, 200, { tertutup: true });
     else {
       const p = privasi(u);
-      kirim(res, 200, { ...publik(u), riwayat: p.riwayat ? u.pamer?.riwayat || [] : null, favorit: p.favorit ? u.pamer?.favorit || [] : null });
+      const hitung = (k) => p[k] ? u.pamer?.jumlah?.[k] ?? u.pamer?.[k]?.length ?? 0 : null;
+      kirim(res, 200, { ...publik(u), chapter: u.dibaca.length, komik: hitung('riwayat'), jumlahFavorit: hitung('favorit'), riwayat: p.riwayat ? u.pamer?.riwayat || [] : null, favorit: p.favorit ? u.pamer?.favorit || [] : null });
     }
   } else if (path === '/api/leaderboard') {
     const periode = new URL(req.url, 'http://x').searchParams.get('periode');
