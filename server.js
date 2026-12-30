@@ -139,6 +139,12 @@ async function sections(res) {
   data.newseries = await cepat(scrape(sources[0], 'newseries')).then(
     (r) => r.items.slice(0, 20).map((c) => summary({ ...c, id: c.mangaId, rank: 0 })),
     (e) => { console.error(e.message); return []; });
+  // Rekomendasi khusus Kiryuu: populer dulu, ditambah beranda.
+  const k = sources.findIndex((s) => s.name === 'kiryuu');
+  const dariKiryuu = await Promise.allSettled(['popular', 'home'].map((a) => cepat(scrape(sources[k], a))));
+  const isiKiryuu = dariKiryuu.flatMap((r) => (r.status === 'fulfilled' ? r.value.items : []));
+  data.rekomendasi = [...new Map(isiKiryuu.map((c) => [c.mangaId, c])).values()].slice(0, 11)
+    .map((c) => summary({ ...c, id: sources[k].prefix + '_' + c.mangaId, rank: k }));
   // Per format: gabungan daftar yang sudah ada, tanpa judul ganda.
   const extra = await Promise.allSettled([merger.list('home'), merger.list('browse', '1')]);
   const pool = [...results, ...extra].flatMap((r) => (r.status === 'fulfilled' ? r.value : []));
@@ -266,7 +272,7 @@ http.createServer(async (req, res) => {
     console.error(e.message);
     send(res, 502, { error: 'Gagal mengambil data dari sumber' });
   }
-}).listen(PORT, () => {
+}).listen(PORT, process.env.HOST, () => {
   console.log(`KomireID: http://localhost:${PORT}`);
   // Siapkan daftar beranda sejak server dinyalakan.
   const warm = () => {
