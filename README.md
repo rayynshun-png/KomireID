@@ -6,7 +6,7 @@
 
 API: /api/comics?q= , /api/comics/:id , /api/comics/:id/chapters/:n
 
-## Login Google (leaderboard & toko)
+## Login Google (leaderboard)
 1. Di Google Cloud Console buat OAuth Client ID tipe "Web application".
 2. Authorized JavaScript origins: http://localhost dan http://localhost:3000 (nanti tambah domain https kamu).
 3. Client ID sudah terpasang di akun.js. Jalankan: npm start

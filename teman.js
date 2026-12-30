@@ -1,6 +1,6 @@
 // Pertemanan dan chat pribadi. Teman disimpan di akun, pesan di dm.json / koleksi "dm".
 import { readFileSync, writeFile } from 'node:fs';
-import { siapa, idPublik, profilPublik, userDariPid, simpan } from './akun.js';
+import { siapa, idPublik, profilPublik, userDariPid, simpan, pantauHapus } from './akun.js';
 import { pakaiDb, muat, simpanDb } from './db.js';
 
 const FILE = new URL('./dm.json', import.meta.url);
@@ -9,6 +9,10 @@ if (pakaiDb) dm = await muat('dm', FILE);
 else try { dm = JSON.parse(readFileSync(FILE, 'utf8')); } catch (e) { if (e.code !== 'ENOENT') throw e; }
 const simpanPesan = () => pakaiDb ? simpanDb('dm', dm) : writeFile(FILE, JSON.stringify(dm), (e) => e && console.error(e.message));
 const kunci = (a, b) => [a, b].sort().join('_');
+pantauHapus((pid) => {
+  for (const k of Object.keys(dm)) if (k.split('_').includes(pid)) delete dm[k];
+  simpanPesan();
+});
 const terakhir = new Map();
 const tanpa = (l, x) => (l || []).filter((y) => y !== x);
 const json = (res, status, body) => { res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(body)); return true; };

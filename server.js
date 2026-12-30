@@ -18,7 +18,8 @@ const { request } = voratoon;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
 const PUBLIC = path.join(__dirname, 'public');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.gif': 'image/gif', '.webp': 'image/webp' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.gif': 'image/gif', '.webp': 'image/webp', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json' };
+const sharp = await import('sharp').then((m) => m.default, () => null);
 
 // Sumber data: scraper, hasilnya disimpan sementara di memori agar situs sumber tidak dibanjiri.
 const sources = [
@@ -97,7 +98,21 @@ function img(u, source) {
   imageHosts.set(new URL(u).host, source.referer);
   return '/img?u=' + encodeURIComponent(u);
 }
-async function image(res, u) {
+const kecil = (u) => u && u + '&w=360';
+// Cover diperkecil jadi WebP; kalau sharp gagal, kirim gambar asli.
+const coverCache = new Map();
+async function perkecil(key, g) {
+  if (!sharp) return g;
+  if (!coverCache.has(key)) {
+    try {
+      const data = await sharp(g.data).resize({ width: 360, withoutEnlargement: true }).webp({ quality: 75 }).toBuffer();
+      if (coverCache.size >= 600) coverCache.delete(coverCache.keys().next().value);
+      coverCache.set(key, { type: 'image/webp', data });
+    } catch { return g; }
+  }
+  return coverCache.get(key);
+}
+async function image(res, u, w) {
   let target;
   try { target = new URL(u); } catch { return send(res, 400, { error: 'URL tidak valid' }); }
   if (!/^https?:$/.test(target.protocol) || !imageHosts.has(target.host)) return send(res, 403, { error: 'Ditolak' });
@@ -105,7 +120,8 @@ async function image(res, u) {
     if (!gambarJalan.has(target.href)) gambarJalan.set(target.href, ambilGambar(target).finally(() => gambarJalan.delete(target.href)));
     await gambarJalan.get(target.href);
   }
-  const g = gambarCache.get(target.href);
+  let g = gambarCache.get(target.href);
+  if (g && w) g = await perkecil(target.href, g);
   if (!g) return send(res, 502, { error: 'Gambar gagal diambil' });
   res.writeHead(200, { 'Content-Type': g.type, 'Content-Length': g.data.length, 'Cache-Control': 'public, max-age=604800' });
   res.end(g.data);
@@ -127,7 +143,7 @@ async function ambilGambar(target) {
   }
 }
 
-const summary = (x) => ({ id: x.id, judul: x.title, cover: img(x.cover, sources[x.rank]), ch: x.latestChapterNumber });
+const summary = (x) => ({ id: x.id, judul: x.title, cover: kecil(img(x.cover, sources[x.rank])), ch: x.latestChapterNumber });
 
 // Bagian beranda. Kalau satu bagian gagal, yang lain tetap tampil.
 async function sections(res) {
@@ -161,7 +177,7 @@ async function savedCover(res, id) {
   const { cover } = await scrape(source, 'detail', source.prefix ? id.slice(source.prefix.length + 1) : id);
   if (!cover) return send(res, 404, { error: 'Cover tidak ada' });
   img(cover, source);
-  return image(res, cover);
+  return image(res, cover, true);
 }
 
 // Beberapa genre: daftarnya digabung, yang cocok dengan genre terbanyak ditaruh paling atas.
@@ -235,8 +251,17 @@ try {
   if (e.code !== 'ENOENT') console.error('cache.json:', e.message);
 }
 
+function sendFile(res, file, data) {
+  const ext = path.extname(file);
+  // HTML dan JS selalu dicek ulang; aset lain disimpan 1 hari.
+  res.setHeader('Cache-Control', ext === '.html' || ext === '.js' ? 'no-cache' : 'public, max-age=86400');
+  const type = TYPES[ext] || 'application/octet-stream';
+  // Teks dikirim apa adanya (string) supaya file .json tidak di-stringify ulang.
+  send(res, 200, /json|text/.test(type) ? data.toString() : data, type);
+}
+
 function send(res, status, body, type = 'application/json') {
-  let data = type === 'application/json' ? JSON.stringify(body) : body;
+  let data = type === 'application/json' && typeof body !== 'string' ? JSON.stringify(body) : body;
   const head = { 'Content-Type': type };
   // Kompres teks supaya loading lebih ringan.
   if (res.gzip && /json|text/.test(type)) { data = zlib.gzipSync(data); head['Content-Encoding'] = 'gzip'; }
@@ -255,7 +280,7 @@ http.createServer(async (req, res) => {
     if (await teman(req, res, url.pathname)) return;
     if (await akun(req, res, url.pathname)) return;
     if (a === 'cover') return await savedCover(res, b);
-    if (a === 'img') return await image(res, url.searchParams.get('u'));
+    if (a === 'img') return await image(res, url.searchParams.get('u'), url.searchParams.has('w'));
     // Genre yang benar-benar muncul di komik yang pernah dibuka.
     if (a === 'api' && b === 'genre-komik') {
       if (!id || !/^[\w%-]+$/.test(id)) return send(res, 404, { error: 'Komik tidak ditemukan' });
@@ -269,7 +294,7 @@ http.createServer(async (req, res) => {
     if (!file.startsWith(PUBLIC + path.sep)) return send(res, 403, { error: 'Ditolak' });
     fs.readFile(file, (err, data) => err
       ? send(res, 404, { error: 'Tidak ada' })
-      : send(res, 200, data, TYPES[path.extname(file)] || 'application/octet-stream'));
+      : sendFile(res, file, data));
   } catch (e) {
     console.error(e.message);
     send(res, 502, { error: 'Gagal mengambil data dari sumber' });

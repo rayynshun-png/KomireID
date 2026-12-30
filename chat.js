@@ -1,6 +1,6 @@
 // Chat publik real-time (Server-Sent Events). Pesan terakhir disimpan di chat.json.
 import { readFileSync, writeFile } from 'node:fs';
-import { siapa, adalahOwner, idPublik, profilPublik, statusChat, hadiahChat, pantauPrivasi } from './akun.js';
+import { siapa, adalahOwner, idPublik, profilPublik, statusChat, hadiahChat, pantauPrivasi, pantauHapus } from './akun.js';
 import { pakaiDb, muat, simpanDb } from './db.js';
 
 const FILE = new URL('./chat.json', import.meta.url);
@@ -25,6 +25,14 @@ pantauPrivasi((pid, p) => {
   // broadcast update profil ke semua yang lagi buka chat
   siar({ profil: { pid, nama: p.nama, foto: p.foto, border: p.border } });
 });
+// Akun dihapus: buang pesannya, profilnya, dan kutipan pesannya di balasan orang lain.
+pantauHapus((pid) => {
+  for (const m of pesan.filter((x) => x.pid === pid)) siar({ hapus: m.id });
+  pesan = pesan.filter((x) => x.pid !== pid);
+  for (const m of pesan) if (m.balas?.pid === pid) delete m.balas;
+  delete orang[pid];
+  simpan();
+});
 const siarOnline = () => siar({ online: new Set([...klien].map((r) => r.pid || r)).size });
 setInterval(() => klien.forEach((r) => r.write(': hidup\n\n')), 25000).unref();
 const json = (res, status, body) => { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(body)); };
@@ -35,7 +43,7 @@ export async function chat(req, res, path) {
   if (path === '/api/chat/akhir') {
     const sejak = Number(new URL(req.url, 'http://x').searchParams.get('sejak')) || 0;
     const m = pesan.at(-1), o = m && orang[m.pid];
-    return json(res, 200, m ? { nama: o?.nama || '?', foto: o?.foto || '', teks: m.teks, t: m.t, baru: sejak ? pesan.filter((x) => x.t > sejak).length : 0 } : {}), true;
+    return json(res, 200, m ? { nama: o?.nama || '?', foto: o?.foto || '', border: o?.border || 'polos', teks: m.teks, t: m.t, baru: sejak ? pesan.filter((x) => x.t > sejak).length : 0 } : {}), true;
   }
   const u = siapa(req);
   // Tamu boleh membaca chat; kirim dan hapus wajib login.
