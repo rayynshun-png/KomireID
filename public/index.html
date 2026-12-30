@@ -215,7 +215,7 @@ button.keStat{width:100%;background:none!important;border:0!important;border-bot
 @keyframes muter{to{transform:rotate(360deg)}}
 @keyframes kilau{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1.6)}}
 @keyframes denyut{from{opacity:.65}to{opacity:1}}
-/* Border profil: tebel, glow kuat, animasi mulus ala iPhone */
+/* Border profil: animated webp (sudah bergerak sendiri), float + glow ringan */
 .bingkai .hiasan{
   position:absolute;left:50%;top:50%;
   translate:-50% -50%;
@@ -228,35 +228,16 @@ button.keStat{width:100%;background:none!important;border:0!important;border-bot
   display:block;max-width:none;width:100%;height:100%;object-fit:contain;
   filter:drop-shadow(0 0 6px color-mix(in srgb,var(--w) 70%,#0000))
          drop-shadow(0 0 14px color-mix(in srgb,var(--w) 35%,#0000));
+  /* tidak di-spin karena border sudah animasi (GIF/webp bergerak) */
   animation:none;
-  will-change:transform;
 }
-/* shimmer kilau menyapu mulus */
-.hiasan s{
-  position:absolute;inset:0;
-  background:linear-gradient(115deg,#0000 38%,#fff8 48%,#fff 50%,#fff8 52%,#0000 62%) no-repeat;
-  background-size:220% 100%;background-position:160% 0;
-  -webkit-mask:var(--g) center/contain no-repeat;
-  mask:var(--g) center/contain no-repeat;
-  animation:iosShine 3.8s cubic-bezier(.4,0,.2,1) infinite;
-  will-change:background-position;
-}
-/* spark particles */
-.hiasan u{
-  position:absolute;left:12%;top:16%;width:5px;height:5px;border-radius:50%;
-  background:#fff;box-shadow:0 0 8px 3px var(--w),0 0 16px 1px var(--w);
-  opacity:0;animation:iosSpark 2.8s cubic-bezier(.34,1.2,.64,1) infinite;
-}
-.hiasan u:nth-of-type(2){left:84%;top:40%;animation-delay:.9s;width:4px;height:4px}
-.hiasan u:nth-of-type(3){left:36%;top:88%;animation-delay:1.8s;width:6px;height:6px}
-/* sihir: spin lebih cepat + glow */
-.bd-sihir .hiasan img{animation:none}
+/* shimmer & spark dimatikan biar tidak bentrok dengan animasi border baru */
+.hiasan s,.hiasan u{display:none!important}
 .bd-sihir .hiasan{animation:iosFloat 3.5s cubic-bezier(.37,.01,.15,1) infinite,iosPulse 2.4s cubic-bezier(.4,0,.2,1) infinite}
 .bd-emas .hiasan img{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--w) 80%,#0000)) drop-shadow(0 0 18px color-mix(in srgb,var(--w) 45%,#0000))}
 .bd-emas .hiasan{animation:iosFloat 5s cubic-bezier(.37,.01,.15,1) infinite,iosPulse 2.8s cubic-bezier(.4,0,.2,1) infinite}
-.bingkai.kecil .hiasan u{display:none}
 .bingkai.kecil .hiasan{animation:iosFloat 5s cubic-bezier(.37,.01,.15,1) infinite}
-.bingkai.kecil .hiasan img{animation:none;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--w) 50%,#0000))}
+.bingkai.kecil .hiasan img{filter:drop-shadow(0 0 3px color-mix(in srgb,var(--w) 50%,#0000))}
 /* iOS-smooth keyframes */
 @keyframes iosFloat{
   0%,100%{transform:translateY(0) scale(1)}
@@ -856,11 +837,17 @@ const jam=(w.toDateString()===new Date().toDateString()?'':w.toLocaleDateString(
 isi.insertAdjacentHTML('beforeend',`<div class="cBaris${aku?' aku':''}" data-m="${esc(m.id)}">${ava}<div class="gelembung">${m.balas?`<div class="cKutip"><b>${esc(m.balas.nama)}</b>${esc(m.balas.teks)}</div>`:''}<div class="cNama"><b style="color:${WARNA_NAMA[n%7]}">${esc(o.nama)}</b>${o.verif?'<i class="cVerif">✓</i>':''}</div><div class="cLencana"><span class="cLv">Lv. ${lv}</span>${o.top?'<span class="cTop">👑 Top 1 Season</span>':''}</div>${m.komik?`<a class="cKomik" href="#komik-${esc(m.komik.id)}"><img src="/cover/${encodeURIComponent(m.komik.id)}" alt="" loading="lazy"><b>${esc(m.komik.judul)}</b></a>`:''}${m.komik&&m.teks.startsWith('📖 ')?'':`<p>${esc(m.teks)}</p>`}<div class="cWaktu">${pemilik||aku?'<button>Hapus</button>':''}<span>${jam}</span></div></div></div>`)};
 const sambung=()=>{batalBalas();isi.innerHTML='';el('onlineC').textContent='';
 es=new EventSource('/api/chat/aliran');
-es.onmessage=e=>{const d=JSON.parse(e.data);Object.assign(orang,d.orang);
+es.onmessage=e=>{const d=JSON.parse(e.data);if(d.orang)Object.assign(orang,d.orang);
 if(d.awal){store.set('chatDilihat',d.awal.at(-1)?.t||Date.now());saya=d.saya;pemilik=d.owner;isi.innerHTML='';delete isi.dataset.hari;d.awal.forEach(tambah);bawah()}
 if(d.online!==undefined)el('onlineC').textContent=`${d.online} online`;
 if(d.baru){store.set('chatDilihat',d.baru.t);const dekat=isi.scrollHeight-isi.scrollTop-isi.clientHeight<200;tambah(d.baru);if(dekat||d.baru.pid===saya)bawah()}
-if(d.hapus)isi.querySelector(`[data-m="${d.hapus}"]`)?.remove()}};
+if(d.hapus)isi.querySelector(`[data-m="${d.hapus}"]`)?.remove()
+// update foto/nama/border live tanpa refresh
+if(d.profil){const {pid,nama,foto,border}=d.profil;orang[pid]=Object.assign(orang[pid]||{},{nama,foto,border});
+isi.querySelectorAll(`[data-u="${CSS.escape(pid)}"]`).forEach(node=>{node.innerHTML=bingkai(border||'polos',foto,nama,true)});
+// avatar di kotak kirim (punya sendiri)
+if(pid===saya){const kirimAva=document.querySelector('.cKirim .bingkai');if(kirimAva)kirimAva.outerHTML=bingkai(border||'polos',foto,nama,true)}}
+}};
 if(!akun){sambung();bersih=()=>es.close();return}
 const hitung=()=>el('hitungC').textContent=kotak.value.length+'/255';kotak.oninput=hitung;
 const kirim=async()=>{const teks=kotak.value.trim();if(!teks)return;const b=balas;kotak.value='';hitung();batalBalas();kotak.focus();try{await kirimAkun('/api/chat',{teks,balas:b})}catch(e){kotak.value=teks;hitung();kotak.placeholder=e.message}};
@@ -901,7 +888,7 @@ masuk:'<path d="M14 3h5v18h-5M3 12h11M10 8l4 4-4 4"/>',
 kamera:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>'};
 const sv=n=>`<svg class="sv" viewBox="0 0 24 24" aria-hidden="true">${gambar[n]}</svg>`;
 // Bingkai gambar di public/border. [ukuran lubang tengah terhadap gambar, warna pendar]
-const GAYA={sihir:[0.691,'#c9d4ff'],ombak:[0.644,'#1668d6'],akatsuki:[0.654,'#c4212b'],emas:[0.705,'#d9a21b']};
+const GAYA={sihir:[0.68,'#7ec8ff'],ombak:[0.68,'#b8e8ff'],akatsuki:[0.66,'#ff3b3b'],emas:[0.70,'#ffb020']};
 const bingkai=(b,foto,huruf,kecil)=>{const g=GAYA[b],lubang=kecil?63:68,u=lubang+'%',h=g&&(lubang/g[0]).toFixed(1)+'%';
 return`<div class="bingkai${kecil?' kecil':''} bd-${g?b:'polos'}"${g?` style="--w:${g[1]};--g:url(border/${b}.webp)"`:''}><div class="avatar"${g?` style="width:${u};height:${u}"`:''}>${foto?`<img src="${esc(foto)}" alt="" referrerpolicy="no-referrer">`:esc((huruf||'?')[0].toUpperCase())}</div>${g?`<span class="hiasan" style="width:${h};height:${h}" aria-hidden="true"><img src="border/${b}.webp" alt="" loading="lazy"><s></s><u></u><u></u><u></u></span>`:''}</div>`};
 // Lencana level. [level awal, nama, warna latar, bagian gambar]
@@ -1028,7 +1015,7 @@ ${tabProfil==='favorit'?f:tabProfil==='riwayat'?r:(riw+fav)||kosong('Belum ada a
 app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tabProfil=b.dataset.t;halamanProfil()});
 document.getElementById('fotoP').onchange=e=>{const file=e.target.files[0];if(!file)return;const g=new Image(),u=URL.createObjectURL(file);
 g.onload=()=>{const k=document.createElement('canvas');k.width=k.height=256;const m=Math.min(g.width,g.height);
-k.getContext('2d').drawImage(g,(g.width-m)/2,(g.height-m)/2,m,m,0,0,256,256);URL.revokeObjectURL(u);store.set('foto',k.toDataURL('image/jpeg',.85));halamanProfil()};g.src=u}}
+k.getContext('2d').drawImage(g,(g.width-m)/2,(g.height-m)/2,m,m,0,0,256,256);URL.revokeObjectURL(u);store.set('foto',k.toDataURL('image/jpeg',.85));sinkron().then(()=>halamanProfil()).catch(()=>halamanProfil())};g.src=u}}
 // Profil orang lain, hanya berisi yang diizinkan pemiliknya.
 async function halamanOrang(pid,no){
 app.innerHTML=kepala('')+muat;
