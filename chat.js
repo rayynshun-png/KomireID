@@ -62,7 +62,7 @@ export async function chat(req, res, path) {
   }
   const id = String(d.komik?.id || ''), judul = String(d.komik?.judul || '').trim().slice(0, 150);
   const komik = /^[\w%-]{1,180}$/.test(id) && judul ? { id, judul } : null;
-  const teks = (String(d.teks || '').trim() || (komik ? '📖 ' + judul : '')).slice(0, 255);
+  const teks = (String(d.teks || '').trim() || (komik ? 'Komik: ' + judul : '')).slice(0, 255);
   if (!teks) return json(res, 400, { error: 'Pesan kosong' }), true;
   if (Date.now() - (terakhir.get(pid) || 0) < 1500) return json(res, 429, { error: 'Pelan-pelan' }), true;
   terakhir.set(pid, Date.now());

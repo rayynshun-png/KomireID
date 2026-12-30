@@ -33,6 +33,7 @@ export async function teman(req, res, path) {
   if (jenis === 'teman' && req.method === 'GET' && !pid) {
     const daftar = (u.teman || []).map((id) => {
       const o = orang(id), l = dm[kunci(saya, id)] || [], p = l.at(-1);
+      if (p && p.t > (u.diterimaDm?.[id] || 0)) { (u.diterimaDm ||= {})[id] = p.t; simpan(); }
       return o && { ...o, akhir: p?.teks || '', t: p?.t || 0, belum: l.filter((x) => x.dari === id && x.t > (u.dibacaDm?.[id] || 0)).length };
     }).filter(Boolean).sort((a, b) => b.t - a.t);
     return json(res, 200, { teman: daftar, minta: (u.minta || []).map(orang).filter(Boolean) });
@@ -68,10 +69,11 @@ export async function teman(req, res, path) {
     if (!teks) return json(res, 400, { error: 'Pesan kosong' });
     if (Date.now() - (terakhir.get(saya) || 0) < 700) return json(res, 429, { error: 'Pelan-pelan' });
     terakhir.set(saya, Date.now());
-    dm[k] = [...(dm[k] || []), { dari: saya, teks, t: Date.now() }].slice(-100);
+    const b = (dm[k] || []).find((x) => x.t === d.balas);
+    dm[k] = [...(dm[k] || []), { dari: saya, teks, t: Date.now(), ...(b && { balas: { dari: b.dari, teks: b.teks.slice(0, 80) } }) }].slice(-100);
     simpanPesan();
   }
   const t = dm[k]?.at(-1)?.t || 0;
   if (t > (u.dibacaDm?.[pid] || 0)) { (u.dibacaDm ||= {})[pid] = t; simpan(); }
-  return json(res, 200, { orang: orang(pid), saya, pesan: dm[k] || [] });
+  return json(res, 200, { orang: orang(pid), saya, pesan: dm[k] || [], diterima: lain.diterimaDm?.[saya] || 0, dibaca: lain.dibacaDm?.[saya] || 0 });
 }
