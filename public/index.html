@@ -699,9 +699,9 @@ box.innerHTML=d.login?baris('Login harian','Masuk setiap hari',d.login)+baris('F
 // Teks berjalan: isinya digandakan supaya putarannya tidak terputus.
 function led(teks,balik,panjang){const t=teks.split(/[✦•]/).filter(x=>x.trim()).map(x=>`<span>${esc(x.trim())}</span>`).join('').repeat(panjang?1:2);
 return `<div class="led${balik?' balik':''}"><div${panjang?` style="animation-duration:${Math.max(20,teks.length/5|0)}s"`:''}>${t}${t}</div></div>`}
-// Rekomendasi: sisa daftar populer + komik tamat, tanpa judul ganda. Digeser per 3 komik.
+// Rekomendasi: khusus dari Kiryuu, tanpa judul ganda. Digeser per 3 komik.
 function rekomendasi(d){
-const l=[...new Map([...(d.popular||[]).slice(6),...(d.completed||[])].map(c=>[c.id,c])).values()].slice(0,11);
+const l=[...new Map((d.rekomendasi||[]).map(c=>[c.id,c])).values()].slice(0,11);
 const gbr=(c,k)=>c.cover?`<img${k?` class="${k}"`:''} src="${esc(c.cover)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">`:'';
 const judul=t=>{const[a,...x]=String(t).split(' ');return `<b>${esc(a)}</b> ${esc(x.join(' '))}`};
 return l.length?`<h2>Komik rekomendasi</h2><div class="rekom">${l.map((c,i)=>`<a href="#komik-${esc(c.id)}">${gbr(c,'latar')}<em>#${i+1}</em><figure>${gbr(c)}${c.ch?`<figcaption>Ch. ${esc(c.ch)}</figcaption>`:''}</figure><span>${judul(c.judul)}</span></a>`).join('')}</div>`:''}
