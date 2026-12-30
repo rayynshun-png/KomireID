@@ -3,6 +3,8 @@
 <meta name="theme-color" content="#000000">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>KomireID</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="claude:search" content="KomireID adalah tampilan aplikasi baca komik: beranda, jelajah dengan filter, detail, pembaca gulir ala webtoon, dan koleksi. Data komik diambil oleh backend.">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Anton&family=JetBrains+Mono:wght@700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -469,7 +471,8 @@ nav,#tema{background:var(--bg)!important;box-shadow:none!important}
 .obrol{display:flex;align-items:center;gap:10px;margin:14px 0;padding:10px 12px;border-radius:18px;border:1px solid #ffffff24;background:#2a242b;color:#c9c6cc;text-decoration:none}
 .obrol .gl{display:flex;align-items:center;gap:6px;flex:none;padding:7px 10px;border-radius:12px;background:#27344a;color:#8ec5ff;font-weight:700;font-size:13px}
 .obrol .gl svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
-.obrol img{width:32px;height:32px;flex:none;border-radius:50%;object-fit:cover}
+.obrol .obAva{flex:none;display:flex}.obrol .obAva .bingkai{width:44px;height:44px;margin:0}.obrol .obAva .avatar{font-size:15px}
+.obrol .obAva .avatar img{width:100%;height:100%;object-fit:cover}
 .obrol .ps{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
 .obrol .ps b{color:#fff}
 .obrol .jml{flex:none;min-width:22px;height:22px;border-radius:11px;background:#f00;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 4px;box-sizing:border-box}
@@ -580,7 +583,7 @@ const gagal=(el)=>el.innerHTML='<p class="mute">Gagal memuat. Coba muat ulang.</
 const daftarGenre=['Action', 'Adventure', 'Comedy', 'Cooking', 'Crime', 'Demons', 'Drama', 'Ecchi', 'Fantasy', 'Game', 'Gender Bender', 'Harem', 'Historical', 'Horror', 'Isekai', 'Josei', 'Magic', 'Martial Arts', 'Mecha', 'Medical', 'Military', 'Monsters', 'Murim', 'Music', 'Mystery', 'Psychological', 'Regression', 'Reincarnation', 'Romance', 'School Life', 'Sci-Fi', 'Seinen', 'Shoujo', 'Shounen', 'Slice of Life', 'Sports', 'Super Power', 'Supernatural', 'Survival', 'System', 'Thriller', 'Tragedy', 'Vampire', 'Webtoons'];
 fetch('/api/genres').then(r=>r.json()).then(l=>l.forEach(x=>{if(/^[a-z -]+$/i.test(x)&&!daftarGenre.some(y=>y.toLowerCase()===x.toLowerCase()))daftarGenre.push(x)})).catch(()=>{});
 let fFormat='',fStatus='',genre='',bersih=null,rakAktif='simpan',koleksi=store.get('koleksi1',[]);
-const SVG={jam:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3.5 2',petir:'M13 2L4 14h7l-1 8 10-13h-7z',gembok:'M6 11h12v10H6zM8 11V8a4 4 0 018 0v3',grafik:'M5 20V10M12 20V4M19 20v-7',bintang:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',orang:'M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c0-4 4-6 8-6s8 2 8 6',palet:'M12 3a9 9 0 100 18c2 0 1-3 3-3h3c2 0 3-2 3-4 0-6-4-11-9-11zM7.5 11h.01M11 7.5h.01M15.5 8h.01',info:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v6M12 7h.01',sampah:'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14',buku:'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14',api:'M12 3c1 4 6 6 6 11a6 6 0 01-12 0c0-2 1-4 2-5 0 2 1 3 2 3 2-2 0-5 2-9z',mahkota:'M3 8l4 4 5-7 5 7 4-4-2 11H5z',hati:'M12 20s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z',matahari:'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19',bulan:'M20 14A8 8 0 1110 4a7 7 0 0010 10z',pensil:'M4 20l1-4L16 5l3 3L8 19z',kembali:'M20 12H4M10 6l-6 6 6 6',tutup:'M6 6l12 12M18 6L6 18',simpan:'M6 4h12v17l-6-4-6 4z',tambah:'M12 5v14M5 12h14'};
+const SVG={jam:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3.5 2',petir:'M13 2L4 14h7l-1 8 10-13h-7z',gembok:'M6 11h12v10H6zM8 11V8a4 4 0 018 0v3',grafik:'M5 20V10M12 20V4M19 20v-7',bintang:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',orang:'M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c0-4 4-6 8-6s8 2 8 6',palet:'M12 3a9 9 0 100 18c2 0 1-3 3-3h3c2 0 3-2 3-4 0-6-4-11-9-11zM7.5 11h.01M11 7.5h.01M15.5 8h.01',info:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v6M12 7h.01',perisai:'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z',sampah:'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14',buku:'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14',api:'M12 3c1 4 6 6 6 11a6 6 0 01-12 0c0-2 1-4 2-5 0 2 1 3 2 3 2-2 0-5 2-9z',mahkota:'M3 8l4 4 5-7 5 7 4-4-2 11H5z',hati:'M12 20s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z',matahari:'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19',bulan:'M20 14A8 8 0 1110 4a7 7 0 0010 10z',pensil:'M4 20l1-4L16 5l3 3L8 19z',kembali:'M20 12H4M10 6l-6 6 6 6',tutup:'M6 6l12 12M18 6L6 18',simpan:'M6 4h12v17l-6-4-6 4z',tambah:'M12 5v14M5 12h14'};
 const ik=n=>`<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="${SVG[n]}"/></svg>`;
 const ringkas=c=>({id:c.id,judul:c.judul,cover:c.cover});
 const simpanKoleksi=()=>store.set('koleksi1',koleksi);
@@ -619,17 +622,26 @@ document.getElementById('mark').onclick=e=>{simpan=s()?simpan.filter(x=>x.id!==c
 const lama=detail.get(id);if(lama)gambar(lama);else app.innerHTML=muat;
 try{const c=await api('/'+encodeURIComponent(id));detail.set(id,c);if(no===urutan&&JSON.stringify(c.chapters)!==JSON.stringify(lama?.chapters))gambar(c)}catch{if(no===urutan&&!lama)gagal(app)}}
 function halamanKoleksi(){
+if(rakAktif==='koleksi'&&koleksi.length)rakAktif=koleksi[0].id;
 const k=koleksi.find(x=>x.id===rakAktif),segar=l=>l.map(x=>({...x,cover:'/cover/'+encodeURIComponent(x.id)}));
-if(!k&&rakAktif!=='riwayat')rakAktif='simpan';
-const tab=[['simpan','Tersimpan',simpan.length],...koleksi.map(x=>[x.id,x.nama,x.isi.length]),['riwayat','Riwayat',Object.keys(riwayat).length]];
-app.innerHTML=`<div class="atas"><h2>Koleksi</h2><button id="baru2" class="ikon" aria-label="Koleksi baru">${ik('tambah')}</button></div>
-<div class="genre">${tab.map(([i,n,j])=>`<button data-r="${esc(i)}" class="${i===rakAktif?'on':''}">${esc(n)} · ${j}</button>`).join('')}</div>
-${rakAktif==='riwayat'?`<div id="riwayat">${lanjut()||'<p class="mute">Komik yang kamu baca akan muncul di sini.</p>'}</div>`:grid(segar(k?k.isi:simpan),k?'Koleksi ini kosong. Buka komik lalu tekan Koleksi.':'Belum ada. Buka sebuah komik lalu tekan Simpan.')}
+if(!k&&!['riwayat','unduhan','koleksi'].includes(rakAktif))rakAktif='simpan';
+const utama=k?'koleksi':rakAktif;
+const kosong=(judul,ket)=>`<div class="kKosong"><span><svg viewBox="0 0 24 24"><path d="M5 4v16M10 4v16M14 5l5 15"/></svg></span><b>${judul}</b><p>${ket}</p><a href="#jelajah">Jelajahi judul</a></div>`;
+let isi;
+if(utama==='riwayat')isi=lanjut()?`<div id="riwayat">${lanjut()}</div>`:kosong('Belum ada riwayat','Komik yang kamu baca akan muncul di sini.');
+else if(utama==='unduhan'){const u=Object.keys(store.get('unduh',{}));
+isi=u.length?`<div class="unduhL">${u.map(x=>{const p=x.lastIndexOf('#'),id=x.slice(0,p),n=x.slice(p+1),k=store.get('unduhK:'+id,{}),judul=k.judul||id;return `<a data-id="${esc(id)}" href="#baca-${esc(n)}-${esc(id)}">${cover({judul,cover:k.cover||'/cover/'+encodeURIComponent(id)})}<b>${esc(judul)}</b><span class="mute">Ch. ${esc(n)}</span></a>`}).join('')}</div>`:kosong('Belum ada unduhan','Unduh chapter dari halaman komik supaya bisa dibaca tanpa internet.')}
+else if(utama==='simpan')isi=simpan.length?grid(segar(simpan),''):kosong('Belum ada favorit','Tekan Simpan di judul mana pun, nanti judulnya muncul di sini.');
+else isi=`<div class="genre">${koleksi.map(x=>`<button data-r="${esc(x.id)}" class="${x.id===rakAktif?'on':''}">${esc(x.nama)} · ${x.isi.length}</button>`).join('')}<button id="baru2" aria-label="Koleksi baru">${ik('tambah')} Baru</button></div>
+${k&&k.isi.length?grid(segar(k.isi),''):kosong(k?'Koleksi ini kosong':'Belum ada koleksi',k?'Buka komik lalu tekan Koleksi.':'Tekan Baru untuk membuat koleksi pertamamu.')}
 ${k?`<button id="buang">${ik('sampah')} Hapus koleksi</button>`:''}`;
-app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{rakAktif=b.dataset.r;halamanKoleksi()});
-document.getElementById('baru2').onclick=async()=>{const n=await mintaNama();if(n){rakAktif=buatKoleksi(n).id;halamanKoleksi()}};
-if(k)document.getElementById('buang').onclick=async()=>{if(await tanya('Hapus koleksi?',k.nama+' akan dihapus.','Hapus')){koleksi=koleksi.filter(x=>x!==k);simpanKoleksi();halamanKoleksi()}};
-if(rakAktif==='riwayat')pasangHapus()}
+app.innerHTML=`<div class="kTab">${[['simpan','Favorit'],['koleksi','Koleksi'],['riwayat','Riwayat'],['unduhan','Unduhan']].map(([i,n])=>`<button data-r="${i}" class="${i===utama?'aktif':''}">${n}</button>`).join('')}</div>${isi}
+${akun?'':`<div class="kMasuk"><b>Punya akun di ponsel lain?</b><p>Masuk untuk memakai akunmu di sini.</p><a href="#login">Masuk</a></div>`}`;
+app.querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>{rakAktif=x.dataset.r;halamanKoleksi()});
+if(utama==='unduhan')pasangCoverUnduhan();
+const baru=document.getElementById('baru2');if(baru)baru.onclick=async()=>{const n=await mintaNama();if(n){rakAktif=buatKoleksi(n).id;halamanKoleksi()}};
+if(k)document.getElementById('buang').onclick=async()=>{if(await tanya('Hapus koleksi?',k.nama+' akan dihapus.','Hapus')){koleksi=koleksi.filter(x=>x!==k);rakAktif='koleksi';simpanKoleksi();halamanKoleksi()}};
+if(rakAktif==='riwayat'&&document.getElementById('riwayat'))pasangHapus()}
 // Dialog sendiri, pengganti popup bawaan browser ("localhost menyatakan").
 function tanya(judul,teks,ya){return new Promise(ok=>{const d=document.createElement('dialog');d.className='tanya';
 d.innerHTML=`<h3>${esc(judul)}</h3><p>${esc(teks)}</p><div><button value="">Batal</button><button class="ya" value="1">${esc(ya)}</button></div>`;
@@ -676,7 +688,7 @@ const tabs=[['beranda','Beranda'],['jelajah','Jelajah'],['riwayat','Riwayat'],['
 const tampilNav=tabs.some(([k])=>k===h);
 nav.hidden=!tampilNav;nav.style.display=tampilNav?'':'none';
 if(!nav.firstChild)pasangNav(nav,tabs);
-if(['statistik','setelan','atur-tema','editprofil','login','peringkat','toko','rewards','admin'].includes(h))tab='profil';else if(h.startsWith('komik-')||h.startsWith('u-')||h==='teman'||h.startsWith('dm-'))tab='';else if(!tabs.some(t=>t[0]===h))tab='beranda';
+if(['lencana','statistik','setelan','atur-tema','editprofil','login','peringkat','toko','rewards','admin'].includes(h))tab='profil';else if(h.startsWith('komik-')||h.startsWith('u-')||h==='teman'||h.startsWith('dm-'))tab='';else if(!tabs.some(t=>t[0]===h))tab='beranda';
 const i=tabs.findIndex(t=>t[0]===tab);
 nav.querySelectorAll('a').forEach((a,n)=>a.classList.toggle('on',n===i));
 scrollTo(0,0);
@@ -701,6 +713,7 @@ else if(h==='koleksi'){halamanKoleksi()}
 else if(h==='statistik'){halamanStatistik()}
 else if(h==='profil'){halamanProfil()}
 else if(h==='setelan'){halamanSetelan()}
+else if(h==='lencana'){halamanLencana()}
 else if(m=h.match(/^u-([a-f0-9]{12})$/)){await halamanOrang(m[1],no)}
 else if(h==='atur-tema'){halamanTema()}
 else if(h==='editprofil'){halamanEdit()}
@@ -778,8 +791,9 @@ const ps=document.getElementById('obrolPs'),jml=document.getElementById('obrolJm
 try{const r=await fetch('/api/chat/akhir?sejak='+store.get('chatDilihat',0));const m=await r.json();
 if(no!==urutan)return;
 if(m.teks){ps.innerHTML=`<b>${esc(m.nama)}</b>: ${esc(m.teks)}`;
-const lama=ps.previousElementSibling;if(lama.tagName==='IMG')lama.remove();
-if(m.foto)ps.insertAdjacentHTML('beforebegin',`<img src="${esc(m.foto)}" alt="" referrerpolicy="no-referrer">`);
+const lama=ps.previousElementSibling,ciri=[m.border,m.foto,m.nama].join('|');
+if(lama.dataset.ciri!==ciri){if(lama.classList.contains('obAva'))lama.remove();
+ps.insertAdjacentHTML('beforebegin',`<span class="obAva">${bingkai(m.border||'polos',m.foto,m.nama,true)}</span>`);ps.previousElementSibling.dataset.ciri=ciri}
 if(!store.get('chatDilihat',0))store.set('chatDilihat',m.t)}
 jml.hidden=!m.baru;jml.textContent=m.baru>99?'99+':m.baru||''}catch{}
 setTimeout(()=>pasangObrol(no),15000)}
@@ -789,6 +803,12 @@ if(u[k]){await Promise.all(u[k].map(x=>gudang.delete(x)));delete u[k];store.set(
 lapor('Menyiapkan...');const d=await api(`/${encodeURIComponent(c.id)}/chapters/${n}`);
 for(let i=0;i<d.pages.length;i++){lapor(`Mengunduh ${i+1}/${d.pages.length}`);const r=await fetch(d.pages[i]);if(!r.ok)throw 0;await gudang.put(d.pages[i],r)}
 const baru=store.get('unduh',{});baru[k]=d.pages;store.set('unduh',baru);store.set('unduhK:'+c.id,{id:c.id,judul:c.judul,cover:c.cover,chapters:c.chapters,genre:[]})}
+// Cover unduhan ikut disimpan supaya tetap tampil tanpa internet.
+async function pasangCoverUnduhan(){if(!window.caches)return;const gudang=await caches.open('unduhan');
+for(const a of app.querySelectorAll('.unduhL a')){const id=a.dataset.id,url=store.get('unduhK:'+id,{}).cover||'/cover/'+encodeURIComponent(id);
+try{let r=await gudang.match(url);if(!r){r=await fetch(url);if(!r.ok)continue;await gudang.put(url,r.clone())}
+const kotak=a.querySelector('.cover');let img=kotak.querySelector('img');if(!img){img=document.createElement('img');img.alt='';img.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover';kotak.append(img)}
+img.removeAttribute('onerror');img.src=URL.createObjectURL(await r.blob())}catch{}}}
 async function halamanUnduhan(urls){const gudang=await caches.open('unduhan');
 return{pages:await Promise.all(urls.map(async x=>{const r=await gudang.match(x);return r?URL.createObjectURL(await r.blob()):x}))}}
 async function halamanBaca(n,id,no){
@@ -866,7 +886,7 @@ async function sinkron(){if(!akun)return;const foto=store.get('foto',''),nama=st
 if(foto&&foto!==akun.foto)b.foto=foto;if(nama&&nama!==akun.nama)b.nama=nama;
 if(b.foto||b.nama)try{akun=(await kirimAkun('/api/profil',b)).user}catch{}}
 // Bahasa Inggris: hanya teks antarmuka yang persis ada di kamus, isi komik dan chat tidak diubah.
-const KAMUS={"Ngobrol bareng pembaca lain": "Talk with other readers", "Beranda": "Home", "Jelajah": "Explore", "Koleksi": "Library", "Profil": "Profile", "Cari judul": "Search title", "Pilih genre": "Pick a genre", "Trending dan populer": "Trending and popular", "Komik ongoing": "Ongoing comics", "Komik rekomendasi": "Recommended", "Komik tamat": "Completed comics", "Terbaru": "Latest", "Baca sekarang": "Read now", "Mulai baca": "Start reading", "Simpan": "Save", "Daftar chapter": "Chapters", "Cari nomor": "Find number", "Semua": "All", "Selesai": "Done", "Favorit": "Favorites", "Riwayat": "History", "Edit profil": "Edit profile", "Toko border": "Border shop", "Login Google": "Google login", "Belum ada riwayat baca.": "No reading history yet.", "Belum ada komik tersimpan.": "No saved comics yet.", "Profil & Pengaturan": "Profile & Settings", "Aktivitas": "Activity", "Statistik": "Statistics", "Peran & Lencana": "Roles & Badges", "Akun": "Account", "Lainnya": "Other", "Lencana level": "Level badges", "Keluar akun": "Log out", "Mode Ringan": "Lite mode", "Nyala": "On", "Mati": "Off", "Tentang KomireID": "About KomireID", "Hapus data": "Delete data", "Bahasa": "Language", "Selamat Datang": "Welcome", "Masuk dengan Google untuk ikut leaderboard dan belanja border.": "Sign in with Google to join the leaderboard and buy borders.", "pemain dalam peringkat": "ranked players", "Posisimu": "Your rank", "EXP musim ini": "Season EXP", "Semua Peringkat": "ALL RANKS", "Kamu di puncak!": "You are on top!", "Daftar lencana": "Badge list", "Tutup": "Close", "Dipakai": "In use", "Pakai": "Use", "Dimiliki": "OWNED", "Dapat 10 koin tiap baca chapter baru.": "Earn 10 coins for each new chapter.", "Laut": "Sea", "Legenda": "Legend", "Dasar": "Basic", "Taman": "Garden", "Luar Angkasa": "Space", "Elemen": "Elements", "Langit": "Sky", "Hapus": "Delete", "Batal": "Cancel", "Muat lagi": "Load more", "Chapter": "Chapter", "Tipe": "Type", "Bio singkat": "Short bio", "Kembali": "Back", "Chat publik": "Public chat", "Tulis pesan": "Write a message", "Peringkat dihitung dari EXP musim ini": "Ranking uses season EXP"};
+const KAMUS={"Lencana":"Badges","Lencana baru!":"New badge!","Lihat lencana":"See badges","Penyimpanan":"Storage","Total terpakai":"Total used","Cache aplikasi":"App cache","Ketuk untuk hapus":"Tap to clear","Chapter unduhan":"Downloaded chapters","Riwayat dan pengaturan":"History and settings","Tersimpan di browser ini":"Stored in this browser","Hapus akun":"Delete account","Level, koin, border, dan chat hilang permanen":"Level, coins, borders, and chats are removed for good","Ngobrol bareng pembaca lain": "Talk with other readers", "Beranda": "Home", "Jelajah": "Explore", "Koleksi": "Library", "Profil": "Profile", "Cari judul": "Search title", "Pilih genre": "Pick a genre", "Trending dan populer": "Trending and popular", "Komik ongoing": "Ongoing comics", "Komik rekomendasi": "Recommended", "Komik tamat": "Completed comics", "Terbaru": "Latest", "Baca sekarang": "Read now", "Mulai baca": "Start reading", "Simpan": "Save", "Daftar chapter": "Chapters", "Cari nomor": "Find number", "Semua": "All", "Selesai": "Done", "Favorit": "Favorites", "Riwayat": "History", "Edit profil": "Edit profile", "Toko border": "Border shop", "Login Google": "Google login", "Belum ada riwayat baca.": "No reading history yet.", "Belum ada komik tersimpan.": "No saved comics yet.", "Profil & Pengaturan": "Profile & Settings", "Aktivitas": "Activity", "Statistik": "Statistics", "Peran & Lencana": "Roles & Badges", "Akun": "Account", "Lainnya": "Other", "Lencana level": "Level badges", "Keluar akun": "Log out", "Mode Ringan": "Lite mode", "Nyala": "On", "Mati": "Off", "Tentang KomireID": "About KomireID", "Hapus data": "Delete data", "Bahasa": "Language", "Selamat Datang": "Welcome", "Masuk dengan Google untuk ikut leaderboard dan belanja border.": "Sign in with Google to join the leaderboard and buy borders.", "pemain dalam peringkat": "ranked players", "Posisimu": "Your rank", "EXP musim ini": "Season EXP", "Semua Peringkat": "ALL RANKS", "Kamu di puncak!": "You are on top!", "Daftar lencana": "Badge list", "Tutup": "Close", "Dipakai": "In use", "Pakai": "Use", "Dimiliki": "OWNED", "Dapat 10 koin tiap baca chapter baru.": "Earn 10 coins for each new chapter.", "Laut": "Sea", "Legenda": "Legend", "Dasar": "Basic", "Taman": "Garden", "Luar Angkasa": "Space", "Elemen": "Elements", "Langit": "Sky", "Hapus": "Delete", "Batal": "Cancel", "Muat lagi": "Load more", "Chapter": "Chapter", "Tipe": "Type", "Bio singkat": "Short bio", "Kembali": "Back", "Chat publik": "Public chat", "Tulis pesan": "Write a message", "Peringkat dihitung dari EXP musim ini": "Ranking uses season EXP"};
 const POLA=[[/^Level (.+) ke atas$/,'Level $1 and up'],[/^(\d+) pemain dalam peringkat$/,'$1 ranked players'],[/^dari (\d+)$/,'of $1'],[/^RESET (\d+) HARI LAGI$/,'RESETS IN $1 DAYS'],[/^(\d+) EXP lagi menuju Lv\. (\d+)$/,'$1 EXP to Lv. $2'],[/^(\d+) EXP lagi untuk melewati (.+)$/,'$1 EXP to pass $2'],[/^(\d+) menit lalu$/,'$1 min ago'],[/^(\d+) jam lalu$/,'$1 h ago'],[/^(\d+) hari lalu$/,'$1 d ago'],[/^(\d+) koin$/,'$1 coins']];
 const alih=s=>{const k=s.trim();if(!k)return s;if(Object.hasOwn(KAMUS,k))return s.replace(k,KAMUS[k]);for(const[a,b]of POLA)if(a.test(k))return s.replace(k,k.replace(a,b));return s};
 function terjemah(n){if(n.nodeType===3){if(n.parentElement?.closest('[data-asli],script,style'))return;const t=alih(n.data);if(t!==n.data)n.data=t}
@@ -875,17 +895,22 @@ if(store.get('bahasa','id')==='en'){document.documentElement.lang='en';new Mutat
 // Chat publik
 const WARNA_NAMA=['#8fe3a1','#ffd966','#e8a8ff','#7fe0d0','#c6e85c','#ffd9a0','#8cc4ff'];
 function halamanChat(){
-app.innerHTML=`<div class="cLayar" style="--warnaC:${store.get('warnaChat','#ffffff')};--hurufC:${store.get('hurufChat',15)}px"><div class="cAtas"><div class="cJudul"><a href="#beranda" aria-label="Kembali">${ik('kembali')}</a><b>Public Chat</b></div><div class="cAwas">⚠️ Hati-hati penipuan, jangan mudah percaya orang lain, dan dilarang berjualan di chat.</div><div class="cOnline"><i></i><span id="onlineC"></span></div></div><div id="isiC" data-asli></div><div class="cKirim">${akun?`<button id="balasC" hidden></button><small id="hitungC">0/255</small><div>${bingkai(akun?.border||'polos',akun?.foto,akun?.nama,true)}<button id="komikC" aria-label="Kirim komik"><svg class="sv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg></button>${tombolEmo}<input id="teksC" maxlength="255" placeholder="Tulis pesan..." autocomplete="off"><button id="kirimC" aria-label="Kirim">${sv('kirim')}</button></div>`:'<a class="cMasuk" href="#login">Login untuk ikut ngobrol</a>'}</div></div>`;
+app.innerHTML=`<div class="cLayar" style="--warnaC:${store.get('warnaChat','#ffffff')};--hurufC:${store.get('hurufChat',15)}px"><div class="cAtas"><div class="cJudul"><a href="#beranda" aria-label="Kembali">${ik('kembali')}</a><b>Chat Global</b></div><div class="cAwas">⚠️ Hati-hati penipuan, jangan mudah percaya orang lain, dan dilarang berjualan di chat.</div><div class="cOnline"><i></i><span id="onlineC"></span></div></div><div id="isiC" data-asli></div><div class="cKirim">${akun?`<button id="balasC" hidden></button><small id="hitungC">0/255</small><div id="tagC" hidden></div><div>${bingkai(akun?.border||'polos',akun?.foto,akun?.nama,true)}<button id="komikC" aria-label="Kirim komik"><svg class="sv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg></button>${tombolEmo}<input id="teksC" maxlength="255" placeholder="Tulis pesan..." autocomplete="off"><button id="kirimC" aria-label="Kirim">${sv('kirim')}</button></div>`:'<a class="cMasuk" href="#login">Login untuk ikut ngobrol</a>'}</div></div>`;
 const el=id=>document.getElementById(id),isi=el('isiC'),kotak=el('teksC'),kutip=el('balasC'),orang={};
 let saya='',pemilik=false,es,balas=null;
 const bawah=()=>isi.scrollTop=isi.scrollHeight;
+const namaTag=()=>[...new Set(Object.values(orang).map(o=>o.nama).filter(n=>n&&n!=='?'&&n!=='Pengguna privat'))].sort((a,b)=>b.length-a.length);
+const tandaiTag=teks=>{const daftar=namaTag();if(!daftar.length)return esc(teks);
+const pola=new RegExp('@('+daftar.map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}\\p{N}_])','giu');
+return teks.split(pola).map((x,i)=>i%2?`<b class="tagU">@${esc(x)}</b>`:esc(x)).join('')};
+const kenaTag=teks=>{const n=orang[saya]?.nama||akun?.nama;return !!n&&tandaiTag(teks).toLowerCase().includes(`<b class="tagu">@${esc(n).toLowerCase()}</b>`)};
 const batalBalas=()=>{balas=null;kutip.hidden=true};
 const tambah=m=>{const o=orang[m.pid]||{nama:'?'},w=new Date(m.t),hari=w.toLocaleDateString(),n=parseInt(m.pid.slice(0,6),16);
 if(isi.dataset.hari!==hari){isi.dataset.hari=hari;isi.insertAdjacentHTML('beforeend',`<p class="cHari">${hari}</p>`)}
 const aku=m.pid===saya,kelas='cAva'+'',lv=o.lv||1;
 const ava=`<div data-u="${esc(m.pid)}">${bingkai(o.border||'polos',o.foto,o.nama,true)}</div>`;
 const jam=(w.toDateString()===new Date().toDateString()?'':w.toLocaleDateString('id-ID',{day:'numeric',month:'short'})+' ')+w.toTimeString().slice(0,5).replace(':','.');
-isi.insertAdjacentHTML('beforeend',`<div class="cBaris${aku?' aku':''}" data-m="${esc(m.id)}">${ava}<div class="gelembung">${m.balas?`<div class="cKutip"><b>${esc(m.balas.nama)}</b>${esc(m.balas.teks)}</div>`:''}<div class="cNama"><b style="color:${WARNA_NAMA[n%7]}">${esc(o.nama)}</b>${o.verif?'<i class="cVerif">✓</i>':''}</div><div class="cLencana"><span class="cLv">Lv. ${lv}</span>${o.top?'<span class="cTop">👑 Top 1 Season</span>':''}</div>${m.komik?`<a class="cKomik" href="#komik-${esc(m.komik.id)}"><img src="/cover/${encodeURIComponent(m.komik.id)}" alt="" loading="lazy"><b>${esc(m.komik.judul)}</b></a>`:''}${m.komik&&(m.teks.startsWith('📖 ')||m.teks==='Komik: '+m.komik.judul)?'':`<p>${esc(m.teks)}</p>`}<div class="cWaktu">${pemilik||aku?'<button>Hapus</button>':''}<span>${jam}</span></div></div></div>`)};
+isi.insertAdjacentHTML('beforeend',`<div class="cBaris${aku?' aku':''}${!aku&&kenaTag(m.teks)?' ditag':''}" data-m="${esc(m.id)}">${ava}<div class="gelembung">${m.balas?`<div class="cKutip"><b>${esc(m.balas.nama)}</b>${esc(m.balas.teks)}</div>`:''}<div class="cNama"><b style="color:${WARNA_NAMA[n%7]}">${esc(o.nama)}</b>${o.verif?'<i class="cVerif">✓</i>':''}</div><div class="cLencana"><span class="cLv">Lv. ${lv}</span>${o.top?'<span class="cTop">👑 Top 1 Season</span>':''}</div>${m.komik?`<a class="cKomik" href="#komik-${esc(m.komik.id)}"><img src="/cover/${encodeURIComponent(m.komik.id)}" alt="" loading="lazy"><b>${esc(m.komik.judul)}</b></a>`:''}${m.komik&&(m.teks.startsWith('📖 ')||m.teks==='Komik: '+m.komik.judul)?'':`<p>${tandaiTag(m.teks)}</p>`}<div class="cWaktu">${pemilik||aku?'<button>Hapus</button>':''}<span>${jam}</span></div></div></div>`)};
 const sambung=()=>{batalBalas();isi.innerHTML='';el('onlineC').textContent='';
 es=new EventSource('/api/chat/aliran');
 es.onmessage=e=>{const d=JSON.parse(e.data);if(d.orang)Object.assign(orang,d.orang);
@@ -900,8 +925,14 @@ isi.querySelectorAll(`[data-u="${CSS.escape(pid)}"]`).forEach(node=>{node.innerH
 if(pid===saya){const kirimAva=document.querySelector('.cKirim .bingkai');if(kirimAva)kirimAva.outerHTML=bingkai(border||'polos',foto,nama,true)}}
 }};
 if(!akun){sambung();bersih=()=>es.close();return}
-const hitung=()=>el('hitungC').textContent=kotak.value.length+'/255';kotak.oninput=hitung;
-const kirim=async()=>{const teks=kotak.value.trim();if(!teks)return;const b=balas;kotak.value='';hitung();batalBalas();kotak.focus();try{await kirimAkun('/api/chat',{teks,balas:b})}catch(e){kotak.value=teks;hitung();kotak.placeholder=e.message}};
+const tagC=el('tagC');
+const saranTag=()=>{const m=/(^|\s)@([^@]{0,20})$/.exec(kotak.value.slice(0,kotak.selectionStart));
+const l=m?namaTag().filter(n=>n!==orang[saya]?.nama&&n.toLowerCase().startsWith(m[2].toLowerCase())).slice(0,8):[];
+tagC.hidden=!l.length;tagC.innerHTML=l.map(n=>`<button type="button" data-n="${esc(n)}">@${esc(n)}</button>`).join('')};
+tagC.onclick=e=>{const t=e.target.closest('button');if(!t)return;const pos=kotak.selectionStart,depan=kotak.value.slice(0,pos),awal=depan.lastIndexOf('@'),sisip='@'+t.dataset.n+' ';
+kotak.value=(depan.slice(0,awal)+sisip+kotak.value.slice(pos)).slice(0,255);tagC.hidden=true;kotak.focus();kotak.setSelectionRange(awal+sisip.length,awal+sisip.length);hitung()};
+const hitung=()=>el('hitungC').textContent=kotak.value.length+'/255';kotak.oninput=()=>{hitung();saranTag()};
+const kirim=async()=>{const teks=kotak.value.trim();if(!teks)return;const b=balas;kotak.value='';tagC.hidden=true;hitung();batalBalas();kotak.focus();try{await kirimAkun('/api/chat',{teks,balas:b})}catch(e){kotak.value=teks;hitung();kotak.placeholder=e.message}};
 el('kirimC').onclick=kirim;el('komikC').onclick=()=>pilihKomik(async komik=>{const teks=kotak.value.trim(),b=balas;try{await kirimAkun('/api/chat',{teks,balas:b,komik});kotak.value='';hitung();batalBalas()}catch(e){kotak.placeholder=e.message}});kotak.onkeydown=e=>{if(e.key==='Enter')kirim()};kutip.onclick=batalBalas;
 isi.onclick=async e=>{const b=e.target.closest('.cBaris');if(!b)return;
 if(e.target.closest('.cWaktu button')){if(await tanya('Hapus pesan?','Pesan hilang untuk semua orang.','Hapus'))kirimAkun('/api/chat',{hapus:b.dataset.m}).catch(()=>{})}
@@ -941,9 +972,9 @@ masuk:'<path d="M14 3h5v18h-5M3 12h11M10 8l4 4-4 4"/>',
 kamera:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>'};
 const sv=n=>`<svg class="sv" viewBox="0 0 24 24" aria-hidden="true">${gambar[n]}</svg>`;
 // Bingkai gambar di public/border. [ukuran lubang tengah terhadap gambar, warna pendar]
-const GAYA={sihir:[0.68,'#7ec8ff'],ombak:[0.68,'#b8e8ff'],akatsuki:[0.66,'#ff3b3b'],emas:[0.70,'#ffb020']};
+const GAYA={sihir:[0.68,'#7ec8ff'],ombak:[0.68,'#b8e8ff'],akatsuki:[0.66,'#ff3b3b'],emas:[0.70,'#ffb020'],sakura:[0.68,'#ff8fbd'],kitsune:[0.68,'#ff8a2a'],imlek:[0.68,'#ff4a2a'],natal:[0.68,'#3fbf6a'],hutan:[0.68,'#9bd94a'],hujan:[0.68,'#4db2ff'],anjing:[0.68,'#e0a45c'],kucing:[0.68,'#b48bff'],bunga:[0.68,'#ff7aa8'],'x-mata':[0.62,'#ffffff'],'x-venom':[0.62,'#ffffff'],'x-rahang':[0.62,'#ffffff'],'x-mawar':[0.62,'#ffffff'],'x-sayap':[0.62,'#ffffff'],'x-api':[0.62,'#ffffff'],'x-naga':[0.62,'#ffffff'],'x-rantai':[0.62,'#ffffff'],'x-kucing':[0.62,'#ffffff'],'x-anjing':[0.62,'#ffffff']};
 const bingkai=(b,foto,huruf,kecil)=>{const g=GAYA[b],lubang=kecil?63:68,u=lubang+'%',h=g&&(lubang/g[0]).toFixed(1)+'%';
-return`<div class="bingkai${kecil?' kecil':''} bd-${g?b:'polos'}"${g?` style="--w:${g[1]};--g:url(border/${b}.webp)"`:''}><div class="avatar"${g?` style="width:${u};height:${u}"`:''}>${foto?`<img src="${esc(foto)}" alt="" referrerpolicy="no-referrer">`:esc((huruf||'?')[0].toUpperCase())}</div>${g?`<span class="hiasan" style="width:${h};height:${h}" aria-hidden="true"><img src="border/${b}.webp" alt="" loading="lazy"><s></s><u></u><u></u><u></u></span>`:''}</div>`};
+return`<div class="bingkai${kecil?' kecil':''} bd-${g?b:'polos'}"${g?` style="--w:${g[1]};--g:url(border/${b}.webp?v=4)"`:''}><div class="avatar"${g?` style="width:${u};height:${u}"`:''}>${foto?`<img src="${esc(foto)}" alt="" referrerpolicy="no-referrer">`:esc((huruf||'?')[0].toUpperCase())}</div>${g?`<span class="hiasan" style="width:${h};height:${h}" aria-hidden="true"><img src="border/${b}.webp?v=4" alt="" loading="lazy"><s></s><u></u><u></u><u></u></span>`:''}</div>`};
 // Lencana level. [level awal, nama, warna latar, bagian gambar]
 const TINGKAT=[[1,'Sakura','#7a2450',['sakura']],[10,'Laut','#0d4f8b',['laut']],[20,'Kitsune','#8a2f12',['kitsune']],[50,'Angel','#5b4aa8',['angel']],[100,'Angel Kitsune','#7a3b8f',['angel','kitsune']],[500,'Legenda','#8a6400',['angel','kitsune','mahkotaS']]];
 const LAMBANG={sakura:'<g fill="#ffa6d2">'+[0,72,144,216,288].map(a=>`<ellipse cx="24" cy="15" rx="6" ry="9" transform="rotate(${a} 24 24)"/>`).join('')+'</g><circle cx="24" cy="24" r="4" fill="#ffd76a"/>',
@@ -989,7 +1020,7 @@ app.innerHTML=`<div class="atas"><a class="ikon" href="#profil" aria-label="Kemb
 ${akun?`<div class="posisi"><div><small class="mute">Posisimu</small><p><b>#${d.posisi}</b> <span class="mute">dari ${d.total}</span></p></div><div><small class="mute">EXP musim ini</small><p><b>${d.skor}</b></p></div>
 <div class="xpbar"><i style="width:${persen}%"></i></div><small class="mute">${k?`${k.skor-d.skor+1} EXP lagi untuk melewati ${esc(k.nama)}`:'Kamu di puncak!'}</small></div>`:'<p class="mute"><a href="#login">Login</a> biar ikut masuk peringkat.</p>'}
 <div class="lbSub"><b>Semua Peringkat</b><small>RESET ${d.sisa} HARI LAGI</small></div>
-${d.daftar.map((u,i)=>`<div class="peringkat j${i+1}${u.saya?' saya':''}" data-u="${u.pid||''}"><b class="no">${String(i+1).padStart(2,'0')}</b>${bingkai(u.border,u.foto,u.nama,true)}<div><b>${esc(u.nama)}</b>${chipLv(Math.floor(u.xp/50)+1,true)}</div><strong>${u.skor}<small>EXP</small></strong></div>`).join('')}`;
+${d.daftar.map((u,i)=>`<div ${kn(u.kartu,`peringkat j${i+1}${u.saya?' saya':''}`)} data-u="${u.pid||''}"><b class="no">${String(i+1).padStart(2,'0')}</b>${bingkai(u.border,u.foto,u.nama,true)}<div><b>${esc(u.nama)}</b>${chipLv(Math.floor(u.xp/50)+1,true)}</div><strong>${u.skor}<small>EXP</small></strong></div>`).join('')}`;
 const dl=document.getElementById('dialogL');
 document.getElementById('bukaL').onclick=()=>dl.showModal();document.getElementById('tutupL').onclick=()=>dl.close();
 dl.onclick=e=>{if(e.target===dl)dl.close()};
@@ -1023,14 +1054,40 @@ app.innerHTML=`${kepala('Rewards')}<div class="rw">
 <h3>Misi lainnya</h3>
 ${misi(ik('matahari'),'Login harian','Masuk setiap hari',100,!!d.login)}${misi(ik('hati'),'Favorit komik','Tiap komik yang pertama kali difavoritkan',20,false)}${misi(sv('chat'),'Chat global pertama','Kirim pesan pertamamu',20,!!d.chat)}</div>`;
 }catch{if(no===urutan)gagal(app)}}
+// Kartu nama: atribut kelas + gambar latar.
+const kn=(id,kelas='')=>/^kn-(?!polos)[a-z]+$/.test(id||'')?`class="${kelas} kn" style="--kn:url(/kartu/${id.slice(3)}.webp)"`:`class="${kelas}"`;
+let tabToko='border';
+const tabShop=()=>`<div class="kTab">${[['border','Border'],['eksklusif','Eksklusif'],['kartu','Kartu nama']].map(([k,t])=>`<button data-shop="${k}" class="${k===tabToko?'aktif':''}">${t}</button>`).join('')}</div>`;
+const pasangTabShop=()=>app.querySelectorAll('[data-shop]').forEach(b=>b.onclick=()=>{tabToko=b.dataset.shop;halamanToko(urutan)});
+async function halamanKartu(no){
+try{const l=await(await fetch('/api/kartu')).json();if(no!==urutan||tabToko!=='kartu')return;
+const dipakai=()=>akun?.kartu||'kn-polos';let pilih=l.find(x=>x.id===dipakai())||l[0];
+const punya=x=>x.id==='kn-polos'||!!akun?.punya.includes(x.id);
+const harga=x=>punya(x)?(akun&&dipakai()===x.id?'Dipakai':'Dimiliki'):sv('koin')+' '+x.harga;
+const nama=store.get('nama','')||akun?.nama||'Tamu',foto=store.get('foto','')||akun?.foto||'';
+const isi=x=>`<div ${kn(x.id,'knKartu')}>${bingkai(akun?.border,foto,nama,true)}<div><b data-asli>${esc(nama)}</b><small data-asli>Lv. ${Math.floor((akun?.xp||0)/50)+1}</small></div></div>`;
+app.innerHTML=`${kepala('Shop')}${tabShop()}<p class="koin"><span class="coinIcon">${sv('koin')}</span> ${akun?akun.koin+' koin':'Belum login'}</p><div id="knBesar"></div><p class="pesan" id="tPesan" role="status"></p><button class="pri" id="tBeli"></button><div class="knDaftar">${l.map(x=>`<button type="button" data-lihat="${x.id}">${isi(x)}<span><b>${esc(x.nama)}</b><em>${harga(x)}</em></span></button>`).join('')}</div>`;
+pasangTabShop();
+const t=document.getElementById('tBeli'),pesan=document.getElementById('tPesan');
+const tampilkan=()=>{document.getElementById('knBesar').innerHTML=isi(pilih)+`<p class="mute">${esc(pilih.desk)}</p>`;
+app.querySelectorAll('[data-lihat]').forEach(x=>x.classList.toggle('pilih',x.dataset.lihat===pilih.id));
+const pakai=!!akun&&dipakai()===pilih.id;t.disabled=pakai;t.textContent=pakai?'Sedang dipakai':!akun?'Login dulu':punya(pilih)?'Pakai':'Beli '+pilih.nama+' ('+pilih.harga+' koin)';pesan.textContent=''};
+app.querySelectorAll('[data-lihat]').forEach(x=>x.onclick=()=>{pilih=l.find(y=>y.id===x.dataset.lihat);tampilkan();document.getElementById('knBesar').scrollIntoView({block:'nearest',behavior:'smooth'})});
+t.onclick=async()=>{if(!akun){location.hash='login';return}const b=pilih;
+if(!punya(b)&&akun.koin<b.harga){pesan.textContent='Koin kamu belum cukup';return}
+if(!punya(b)&&!await tanya('Beli '+b.nama+'?','Harga '+b.harga+' koin.','Beli'))return;
+t.disabled=true;try{akun=(await kirimAkun('/api/shop',{id:b.id})).user;if(no===urutan)halamanToko(urutan)}catch(e){t.disabled=false;pesan.textContent=e.message}};
+tampilkan()}
+catch{if(no===urutan)gagal(app)}}
 async function halamanToko(no){
-app.innerHTML=kepala('Toko border')+muat;
-try{const l=await(await fetch('/api/border')).json();if(no!==urutan)return;
+app.innerHTML=kepala('Shop')+tabShop()+muat;pasangTabShop();
+if(tabToko==='kartu')return halamanKartu(no);
+try{const tab=tabToko,l=(await(await fetch('/api/border')).json()).filter(x=>(x.kat==='Eksklusif')===(tab==='eksklusif'));if(no!==urutan||tabToko!==tab)return;
 l.sort((p,q)=>p.harga-q.harga||p.nama.localeCompare(q.nama));
 let pilih=l.find(x=>x.id===akun?.border)||l[0];
 const bx=x=>bingkai(x.id,akun?.foto||'',akun?.nama||'Tamu');
 const harga=x=>akun?.punya.includes(x.id)?(akun.border===x.id?'Dipakai':'Dimiliki'):sv('koin')+' '+x.harga;
-app.innerHTML=`${kepala('Toko border')}<p class="koin"><span class="coinIcon">${sv('koin')}</span> ${akun?akun.koin+' koin':'Belum login'}</p><div class="tokoBesar" id="tBesar"></div><div class="toko">${l.map(x=>`<div data-lihat="${x.id}" role="button" tabindex="0">${bx(x)}<small>${harga(x)}</small></div>`).join('')}</div><div class="tokoBeli"><p class="pesan" id="tPesan" role="status"></p><button class="pri" id="tBeli"></button></div>`;
+app.innerHTML=`${kepala('Shop')}${tabShop()}<p class="koin"><span class="coinIcon">${sv('koin')}</span> ${akun?akun.koin+' koin':'Belum login'}</p><div class="tokoBesar" id="tBesar"></div><div class="toko">${l.map(x=>`<div data-lihat="${x.id}" role="button" tabindex="0">${bx(x)}<small>${harga(x)}</small></div>`).join('')}</div><div class="tokoBeli"><p class="pesan" id="tPesan" role="status"></p><button class="pri" id="tBeli"></button></div>`;
 const t=document.getElementById('tBeli'),pesan=document.getElementById('tPesan');
 const tampilkan=()=>{const punya=!!akun?.punya.includes(pilih.id),pakai=akun?.border===pilih.id;
 document.getElementById('tBesar').innerHTML=`${bx(pilih)}<b>${esc(pilih.nama)}</b><small class="mute">${esc(pilih.desk)}</small><span>${harga(pilih)}</span>`;
@@ -1042,25 +1099,73 @@ const b=pilih,punya=akun.punya.includes(b.id);
 if(!punya&&akun.koin<b.harga){pesan.textContent='Koin kamu belum cukup';return}
 if(!punya&&!await tanya('Beli '+b.nama+'?','Harga '+b.harga+' koin.','Beli'))return;
 t.disabled=true;try{akun=(await kirimAkun('/api/shop',{id:b.id})).user;if(no===urutan)halamanToko(urutan)}catch(e){t.disabled=false;pesan.textContent=e.message}};
-tampilkan()}
+pasangTabShop();tampilkan()}
 catch{if(no===urutan)gagal(app)}}
 // Halaman profil: ringkasan, favorit, dan riwayat baca.
 let tabProfil='semua';
 const lalu=t=>{if(!t)return'';const m=Math.floor((Date.now()-t)/60000);return m<1?'baru saja':m<60?m+' menit lalu':m<1440?Math.floor(m/60)+' jam lalu':Math.floor(m/1440)+' hari lalu'};
+// Lencana omamori: satu jimat untuk tiap tingkat level.
+const PERAN=[
+[1,'Minarai','見習','Murid baru yang baru membuka gulungan pertama.','#4f8a6b','titik'],
+[5,'Tabibito','旅人','Pengelana yang mulai rajin menjelajah cerita.','#2f7f9e','ombak'],
+[10,'Shosei','書生','Pelajar yang tidak bisa lepas dari bacaan.','#8a6238','garis'],
+[20,'Shinobi','忍','Melahap chapter diam-diam sampai larut malam.','#3d4a7a','belah'],
+[35,'Samurai','侍','Setia menamatkan cerita yang sudah dimulai.','#a8323e','panah'],
+[50,'Tatsujin','達人','Ahli yang sudah hafal segala alur.','#c4622d','sisik'],
+[100,'Sensei','先生','Tempat bertanya soal rekomendasi komik.','#6b3f8f','sakura'],
+[200,'Densetsu','伝説','Legenda yang namanya dibicarakan seisi kuil.','#a8862a','surya']];
+const peranKe=lv=>PERAN.reduce((a,p,i)=>lv>=p[0]?i:a,0);
+function motif(m){let s='';
+if(m==='surya'){for(let a=0;a<12;a++){const r=a*Math.PI/6;s+=`<path d="M32 50L${(32+17*Math.cos(r)).toFixed(1)} ${(50+26*Math.sin(r)).toFixed(1)}"/>`}return s}
+for(let y=28,b=0;y<=72;y+=9,b++)for(let x=19+(b%2)*4;x<=45;x+=8)s+={
+titik:`<path d="M${x} ${y}h.1" stroke-width="3"/>`,
+ombak:`<path d="M${x-4} ${y+3}a4 4 0 018 0M${x-2} ${y+3}a2 2 0 014 0"/>`,
+garis:`<path d="M${x} ${y-3}v6"/>`,
+belah:`<path d="M${x} ${y-3}l3 3-3 3-3-3z"/>`,
+panah:`<path d="M${x-3} ${y-2}l3 3 3-3"/>`,
+sisik:`<path d="M${x-3} ${y+2}l3-5 3 5z"/>`,
+sakura:`<path d="M${x} ${y-3}v6M${x-3} ${y}h6M${x-2} ${y-2}l4 4M${x+2} ${y-2}l-4 4"/>`}[m];
+return s}
+function omamori(i,buka=true){const[,nama,kanji,,w,m]=PERAN[i],h=[...kanji];
+return `<svg class="omamori${buka?'':' kunci'}" viewBox="0 0 64 84" role="img" aria-label="Lencana ${nama}" data-asli>
+<path d="M32 17C16 2 22 1 32 8C42 1 48 2 32 17M32 8v10" fill="none" stroke="#e8c675" stroke-width="2"/>
+<path d="M13 24L23 16H41L51 24V79Q51 81 49 81H15Q13 81 13 79Z" fill="${w}" stroke="#e8c675" stroke-width="1.5"/>
+<g fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.2" stroke-linecap="round">${motif(m)}</g>
+<rect x="22" y="29" width="20" height="44" rx="2" fill="#fbf4e6"/>
+<g fill="#2b1d16" font-size="${h.length>1?15:18}" font-weight="700" text-anchor="middle" font-family="'Noto Serif JP','Noto Serif CJK JP',serif">${h.length>1?`<text x="32" y="47">${h[0]}</text><text x="32" y="65">${h[1]}</text>`:`<text x="32" y="58">${h[0]}</text>`}</g>
+<circle cx="32" cy="20" r="3.2" fill="#e8c675"/></svg>`}
+const xpSaya=()=>akun?akun.xp:store.get('dibaca',[]).length*20;
+function halamanLencana(){
+const xp=xpSaya(),lv=Math.floor(xp/50)+1,i=peranKe(lv),p=PERAN[i],n=PERAN[i+1];
+app.innerHTML=kepalaS('profil','Lencana')
++`<section class="lcUtama" style="--w:${p[4]}">${omamori(i)}<h2 data-asli>${p[1]}</h2><p data-asli>Lv. ${lv}</p><p class="mute">${p[3]}</p><progress max="50" value="${xp%50}"></progress><small class="mute" data-asli>${xp%50} / 50 XP${n?` · ${n[1]} di Lv. ${n[0]}`:''}</small></section>`
++`<div class="lcRak">${PERAN.map((q,k)=>`<div class="${k===i?'kini':''}">${omamori(k,k<=i)}<b data-asli>${q[1]}</b><small data-asli>Lv. ${q[0]}${PERAN[k+1]?'–'+(PERAN[k+1][0]-1):'+'}</small></div>`).join('')}</div>`}
+// Muncul sekali saat level naik ke tingkat lencana baru.
+function cekLencana(){
+if(!akun?.pid||document.querySelector('dialog[open]'))return;
+const k='lencana:'+akun.pid,lv=Math.floor(akun.xp/50)+1,lama=store.get(k,null);
+if(lama!==null&&lv<=lama)return;
+store.set(k,lv);
+if(lama===null||peranKe(lv)===peranKe(lama))return;
+const i=peranKe(lv),d=document.createElement('dialog');d.className='kartuU lcBaru';
+d.innerHTML=`${omamori(i)}<h2>Lencana baru!</h2><p data-asli>${PERAN[i][1]} · Lv. ${lv}</p><button class="utama">Lihat lencana</button><button>Tutup</button>`;
+document.body.append(d);d.onclose=()=>d.remove();
+const[a,b]=d.querySelectorAll('button');a.onclick=()=>{d.close();location.hash='lencana'};b.onclick=()=>d.close();d.showModal()}
+setInterval(cekLencana,1500);
 function halamanProfil(){
 sinkron();
 const nama=store.get('nama','')||akun?.nama||'',foto=store.get('foto','')||akun?.foto||'',bio=store.get('bio',''),baca=store.get('dibaca',[]).length,xp=akun?akun.xp:baca*20,lv=Math.floor(xp/50)+1;
 const peran=baca>=100?'Maraton':baca>=25?'Rajin baca':baca>=1?'Pembaca baru':'Anggota';
-const lencanaP='';
+const tk=peranKe(lv),lencanaP=`<a class="lcChip" href="#lencana" style="--w:${PERAN[tk][4]}" data-asli>${omamori(tk)}${PERAN[tk][1]}</a>`;
 const kartu=(id,judul,ket,waktu,href)=>`<article class="pfPos"><header><span class="pfMini">${foto?`<img src="${esc(foto)}" alt="">`:esc((nama||'P')[0].toUpperCase())}</span><div><b>${esc(nama||'Pembaca')}</b>${lencanaP}</div><small>${waktu}</small></header><a class="pfKomik" href="${href}">${cover({judul,cover:'/cover/'+encodeURIComponent(id)})}<div><b>${esc(judul)}</b><small>${ket}</small></div></a><a class="pfLanjut" href="${href}"><i></i><span>Lanjut baca</span></a></article>`;
 const riw=Object.entries(riwayat).reverse().map(([id,r])=>kartu(id,r.judul,'Chapter '+esc(r.n),lalu(r.t),`#baca-${esc(r.n)}-${esc(id)}`)).join('');
 const fav=simpan.map(c=>kartu(c.id,c.judul,'Komik tersimpan','',`#komik-${esc(c.id)}`)).join('');
 const kosong=t=>`<p class="mute pfKosong">${t}</p>`;
 const r=riw||kosong('Belum ada riwayat baca.'),f=fav||kosong('Belum ada komik tersimpan.');
 const user=store.get('username','');
-app.innerHTML=`<div class="atas"><a class="ikon" href="#beranda" aria-label="Kembali">${ik('kembali')}</a><div class="pfKanan"><a class="pfEdit" href="#editprofil">${ik('pensil')}<span>Edit</span></a><a class="ikon" href="#setelan" aria-label="Pengaturan"><svg class="ik" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5a2 2 0 100 4 2 2 0 000-4zM8 15a2 2 0 100 4 2 2 0 000-4z"/></svg></a></div></div>
-<div class="pfAtas"><div class="pfFoto">${bingkai(akun?.border,foto,nama)}<label class="pfKamera" aria-label="Ganti foto">${sv('kamera')}<input id="fotoP" type="file" accept="image/*" hidden></label></div>
-<h2>${esc(nama||'Pembaca')}${user?` <small>@${esc(user)}</small>`:''}</h2><div class="pfChip">${lencanaP}${chipLv(lv)}</div>${bio?`<p class="mute">${esc(bio)}</p>`:''}
+app.innerHTML=`<div class="atas"><a class="ikon" href="#beranda" aria-label="Kembali">${ik('kembali')}</a><div class="pfKanan"><a class="pfEdit" href="#lencana">${ik('perisai')}<span>Lencana</span></a><a class="pfEdit" href="#editprofil">${ik('pensil')}<span>Edit</span></a><a class="ikon" href="#setelan" aria-label="Pengaturan"><svg class="ik" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5a2 2 0 100 4 2 2 0 000-4zM8 15a2 2 0 100 4 2 2 0 000-4z"/></svg></a></div></div>
+<div class="pfAtas"><div ${kn(akun?.kartu,'knAtas')}><div class="pfFoto">${bingkai(akun?.border,foto,nama)}<label class="pfKamera" aria-label="Ganti foto">${sv('kamera')}<input id="fotoP" type="file" accept="image/*" hidden></label></div>
+<h2>${esc(nama||'Pembaca')}${user?` <small>@${esc(user)}</small>`:''}</h2><div class="pfChip">${lencanaP}${chipLv(lv)}</div></div>${bio?`<p class="mute">${esc(bio)}</p>`:''}
 <div class="pfAngka">${[[xp,'exp'],[baca,'chapter'],[Object.keys(riwayat).length,'komik'],[simpan.length,'favorit']].map(([v,t])=>`<div><b>${v}</b><small>${t}</small></div>`).join('')}</div>
 ${akun?.admin?'<a class="adminT" href="#admin">Admin panel</a>':''}</div>
 <div class="pfTab">${[['semua','Semua'],['favorit','Favorit'],['riwayat','Riwayat']].map(([k,t])=>`<button data-t="${k}" class="${k===tabProfil?'aktif':''}">${t}</button>`).join('')}</div>
@@ -1081,7 +1186,7 @@ const riw=(d.riwayat||[]).map(c=>c.n?kartu(c,'Chapter '+esc(c.n),`#baca-${esc(c.
 const fav=(d.favorit||[]).map(c=>kartu(c,'Komik tersimpan',`#komik-${esc(c.id)}`,'Lihat komik')).join('');
 const kosong=t=>`<p class="mute pfKosong">${t}</p>`,isiTab=(l,html,apa)=>!l?kosong(apa+' disembunyikan.'):html||kosong(apa+' masih kosong.');
 let tab='semua';
-const gambarUlang=()=>{app.innerHTML=balik+`<div class="pfAtas"><div class="pfFoto">${bingkai(d.border,d.foto,d.nama)}</div><h2 data-asli>${esc(nama)}</h2><div class="pfChip">${chipLv(Math.floor(d.xp/50)+1)}</div><button class="kuBtn" data-u="${pid}">Teman & chat</button>
+const gambarUlang=()=>{app.innerHTML=balik+`<div class="pfAtas"><div ${kn(d.kartu,'knAtas')}><div class="pfFoto">${bingkai(d.border,d.foto,d.nama)}</div><h2 data-asli>${esc(nama)}</h2><div class="pfChip">${chipLv(Math.floor(d.xp/50)+1)}</div></div><button class="kuBtn" data-u="${pid}">Teman & chat</button>
 <div class="pfAngka">${[[d.xp,'exp'],[d.chapter,'chapter'],[d.komik,'komik'],[d.jumlahFavorit,'favorit']].map(([v,t])=>`<div><b>${v??'-'}</b><small>${t}</small></div>`).join('')}</div></div>
 <div class="pfTab">${[['semua','Semua'],['favorit','Favorit'],['riwayat','Riwayat']].map(([k,t])=>`<button data-t="${k}" class="${k===tab?'aktif':''}">${t}</button>`).join('')}</div>
 ${tab==='favorit'?isiTab(d.favorit,fav,'Favorit'):tab==='riwayat'?isiTab(d.riwayat,riw,'Riwayat'):(riw+fav)||kosong(!d.riwayat&&!d.favorit?'Aktivitas disembunyikan.':'Belum ada aktivitas.')}`;
@@ -1098,10 +1203,17 @@ const d=document.createElement('dialog');d.className='kartuU';d.innerHTML='<p>Me
 d.onclick=e=>{if(e.target===d)d.close()};
 try{const o=await ambil('/api/u/'+pid),s=akun?(await ambil('/api/teman/'+pid)).status:'tamu';
 const label={bukan:'Tambah teman',terkirim:'Menunggu diterima',masuk:'Terima pertemanan',teman:'Kirim pesan',tamu:'Login buat berteman'}[s];
-d.innerHTML=(o.tertutup?'<h2>Profil privat</h2>':`${bingkai(o.border,o.foto,o.nama)}<h2 data-asli>${esc(o.nama)}</h2><p>Lv. ${Math.floor(o.xp/50)+1}</p><div class="kuAngka"><div><b>${o.xp}</b><small>Total XP</small></div><div><b>${o.chapter}</b><small>Chapter</small></div><div><b>${o.komik??'-'}</b><small>Komik</small></div></div>`)
-+`<div class="kuDua"><button data-a="tutup">Tutup</button><button data-a="profil" class="utama">Lihat profil</button></div>${label?`<button data-a="teman"${s==='terkirim'?' disabled':''}>${label}</button>`:''}${s==='teman'?'<button data-a="hapus">Hapus teman</button>':''}`;
+const tema=/^kn-(?!polos)([a-z]+)$/.exec(o.kartu||'')?.[1],lvO=Math.floor((o.xp||0)/50)+1,pr=PERAN[peranKe(lvO)];
+d.classList.add('pop');if(tema)d.classList.add('t-'+tema);
+d.innerHTML=(tema?`<div class="jatuh" aria-hidden="true">${Array.from({length:14},(_,i)=>`<i style="left:${(i*37+5)%96}%;scale:${.6+(i%4)*.2}"></i>`).join('')}</div>`:'')
++`<button class="popX" data-a="tutup" aria-label="Tutup">×</button>`
++(o.tertutup?'<h2>Profil privat</h2>':`<div ${kn(o.kartu,'popBanner')}></div><div class="popAva">${bingkai(o.border,o.foto,o.nama)}</div><h2 data-asli>${esc(o.nama)}</h2><div class="popChip"><span data-asli>Lv. ${lvO}</span><a class="lcChip" style="--w:${pr[4]}" data-asli>${omamori(peranKe(lvO))}${pr[1]}</a>${s==='diri'?'<span>Kamu</span>':''}</div><div class="kuAngka"><div><b>${o.xp}</b><small>Total XP</small></div><div><b>${o.chapter}</b><small>Chapter</small></div><div><b>${o.komik??'-'}</b><small>Komik</small></div></div>`)
++`<div class="kuDua"><button data-a="tutup">Tutup</button><button data-a="profil" class="utama">Lihat profil</button></div>${label?`<button data-a="teman"${s==='terkirim'?' disabled':''}>${label}</button>`:''}${s==='teman'?'<button data-a="hapus">Hapus teman</button>':''}${s==='diri'?'<button data-a="edit">Edit profil</button>':''}`;
+// Efek jatuh pakai Web Animations karena animasi CSS dimatikan di seluruh aplikasi.
+d.querySelectorAll('.jatuh i').forEach((el,i)=>el.animate([{transform:'translate(0,0) rotate(0deg)',opacity:0},{opacity:.85,offset:.1},{opacity:.85,offset:.85},{transform:`translate(${i%2?34:-24}px,${d.offsetHeight+40}px) rotate(360deg)`,opacity:0}],{duration:(5+i%5)*1000,delay:-(i*1.7%9)*1000,iterations:Infinity}));
 d.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
 if(a==='tutup')return d.close();
+if(a==='edit'){d.close();location.hash='editprofil';return}
 if(a==='profil'){d.close();location.hash=s==='diri'?'profil':'u-'+pid;return}
 if(s==='tamu'){d.close();location.hash='login';return}
 if(s==='teman'&&a==='teman'){d.close();location.hash='dm-'+pid;return}
@@ -1169,27 +1281,49 @@ for(const k in v)b.style.setProperty('--'+k,v[k]);b.style.background='var(--bg)'
 sistemGelap.addEventListener('change',pakaiTema);pakaiTema();
 const kepalaS=(ke,judul)=>`<div class="sKepala"><a href="#${ke}" aria-label="Kembali">${ik('kembali')}</a><b>${judul}</b></div>`;
 const barisS=(ikon,judul,ket,attr,kanan='<em>›</em>')=>{const t=attr.startsWith('href')?'a':'button type="button"';return `<${t} class="sBaris" ${attr}><span>${ikon}</span><div><b>${judul}</b>${ket?`<small>${ket}</small>`:''}</div>${kanan}</${t.split(' ')[0]}>`};
+// Penyimpanan: ukuran dihitung dari isi Cache browser dan localStorage.
+const ukuran=b=>b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(1)+' MB';
+const namaCache=async()=>window.caches?(await caches.keys()).filter(n=>n.startsWith('komire-')):[];
+async function isiCache(nama){let t=0;const g=await caches.open(nama);for(const q of await g.keys()){const r=await g.match(q);if(r)t+=(await r.blob()).size}return t}
+async function hitungSimpanan(){
+let cache=0,unduh=0,data=0;
+try{for(const n of await namaCache())cache+=await isiCache(n);if(window.caches&&await caches.has('unduhan'))unduh=await isiCache('unduhan')}catch{}
+try{for(const k of Object.keys(localStorage))data+=new Blob([k,localStorage.getItem(k)]).size}catch{}
+return{cache,unduh,data,total:cache+unduh+data}}
+async function tampilSimpanan(){const h=await hitungSimpanan();for(const k in h){const el=document.getElementById('uk-'+k);if(el)el.textContent=ukuran(h[k])}}
+async function hapusCache(){
+const nama=await namaCache();await Promise.all(nama.map(n=>caches.delete(n)));
+// Halaman utama disimpan lagi supaya unduhan tetap bisa dibuka tanpa internet.
+if(nama.length)try{await(await caches.open('komire-v1')).addAll(['/','/emoji.js','/manifest.webmanifest'])}catch{}}
+async function hapusUnduhan(){
+if(window.caches)await caches.delete('unduhan');
+try{Object.keys(localStorage).filter(k=>k==='unduh'||k.startsWith('unduhK:')).forEach(k=>localStorage.removeItem(k))}catch{}}
 function halamanSetelan(){
 sinkron();
 const en=store.get('bahasa','id')==='en',mode={terang:'Terang',sistem:'Sistem',gelap:'Gelap'}[store.get('mode','gelap')];
 const grup=(t,isi)=>`<p class="sJudul">${t}</p><div class="sGrup">${isi}</div>`;
 app.innerHTML=kepalaS('profil','Pengaturan')
 +(akun?`<a class="stKartu" href="#profil">${bingkai(akun.border,akun.foto,akun.nama)}<b data-asli>${esc(akun.nama)}</b><div><span>Lv. ${Math.floor(akun.xp/50)+1}</span><span>${akun.xp%50} / 50 XP</span></div><progress max="50" value="${akun.xp%50}"></progress></a>`:'')
-+grup('Akun',(akun?barisS(ik('orang'),'Teman','Daftar teman dan chat pribadi','href="#teman"'):barisS(sv('masuk'),'Masuk','Simpan progres dan ikut leaderboard','href="#login"'))+barisS(ik('pensil'),'Edit profil','Nama, foto, dan bio','href="#editprofil"'))
++grup('Akun',(akun?barisS(ik('orang'),'Teman','Daftar teman dan chat pribadi','href="#teman"'):barisS(sv('masuk'),'Masuk','Simpan progres dan ikut leaderboard','href="#login"'))+barisS(ik('pensil'),'Edit profil','Nama, foto, dan bio','href="#editprofil"')+barisS(ik('perisai'),'Lencana',PERAN[peranKe(Math.floor(xpSaya()/50)+1)][1],'href="#lencana"'))
 +grup('Privasi',akun?[['profil','Profil publik','Nama dan foto terlihat di leaderboard dan chat'],['riwayat','Tampilkan riwayat','Semua orang bisa lihat riwayat baca di profilmu'],['favorit','Tampilkan favorit','Semua orang bisa lihat komik favorit di profilmu']].map(([k,j,ket])=>barisS(ik({profil:'orang',riwayat:'jam',favorit:'hati'}[k]),j,ket,`data-privasi="${k}" role="switch" aria-checked="${akun.privasi[k]}"`,`<i class="saklar${akun.privasi[k]?' on':''}"></i>`)).join(''):barisS(ik('gembok'),'Masuk dulu','Tanpa akun, riwayat dan favorit tidak bisa dilihat orang lain','href="#login"'))
 +grup('Tampilan',barisS(ik('palet'),'Tema',`${TEMA[store.get('warna','mono')][0]}, ${mode}`,'href="#atur-tema"')+barisS(sv('bola'),'Bahasa','','id="bahasa"',`<em>${en?'English':'Indonesia'} ›</em>`)
 +`<details class="sChat"><summary class="sBaris"><span>${sv('chat')}</span><div><b>Tampilan chat</b><small>Warna bubble dan ukuran teks</small></div></summary><div class="sIsi"><div class="pilihC">${['#ffffff','#3a3f4d','#2e7d5b','#6b4aa8','#a83f62','#8a5a17'].map(w=>`<button data-warna="${w}" aria-label="Warna ${w}" class="${store.get('warnaChat','#ffffff')===w?'on':''}" style="background:${w}!important"></button>`).join('')}</div><div class="pilihC teks">${[[13,'Kecil'],[15,'Sedang'],[18,'Besar']].map(([v,t])=>`<button data-huruf="${v}" class="${store.get('hurufChat',15)===v?'on':''}">${t}</button>`).join('')}</div></div></details>`
 +barisS(ik('petir'),'Mode ringan','Kurangi efek biar tidak lag','id="ringan" role="switch"',`<i class="saklar${store.get('ringan',false)?' on':''}"></i>`))
++grup('Penyimpanan',barisS(ik('grafik'),'Total terpakai','','',`<em id="uk-total" data-asli>…</em>`)+barisS(ik('petir'),'Cache aplikasi','Ketuk untuk hapus','id="hCache"',`<em id="uk-cache" data-asli>…</em>`)+barisS(ik('buku'),'Chapter unduhan','Ketuk untuk hapus','id="hUnduh"',`<em id="uk-unduh" data-asli>…</em>`)+barisS(ik('jam'),'Riwayat dan pengaturan','Tersimpan di browser ini','',`<em id="uk-data" data-asli>…</em>`))
 +grup('Data',barisS(ik('grafik'),'Statistik','','href="#statistik"')+barisS(ik('sampah'),'Hapus semua data','Profil, riwayat, dan komik tersimpan','id="reset"'))
 +grup('Tentang',barisS(ik('buku'),'Tentang KomireID','Tempat baca komik. Riwayat dan favorit tersimpan di browser ini, kecuali kamu tampilkan lewat Privasi.','id="tentang"',''))
-+(akun?`<div class="sGrup stKeluar">${barisS(sv('keluar'),'Keluar akun','','id="keluar"')}</div>`:'');
++(akun?`<div class="sGrup stKeluar">${barisS(sv('keluar'),'Keluar akun','','id="keluar"')}${barisS(ik('sampah'),'Hapus akun','Level, koin, border, dan chat hilang permanen','id="hapusAkun"')}</div>`:'');
 const $=x=>document.getElementById(x);
+tampilSimpanan();
+$('hCache').onclick=async()=>{if(await tanya('Hapus cache?','Riwayat, favorit, dan unduhan tetap aman.','Hapus')){await hapusCache();tampilSimpanan()}};
+$('hUnduh').onclick=async()=>{if(await tanya('Hapus semua unduhan?','Chapter yang diunduh tidak bisa lagi dibaca tanpa internet.','Hapus')){await hapusUnduhan();tampilSimpanan()}};
+if(akun)$('hapusAkun').onclick=async e=>{const b=e.currentTarget;if(!await tanya('Hapus akun?','Level, koin, border, teman, dan semua chat kamu dihapus selamanya. Tidak bisa dibatalkan.','Hapus akun'))return;b.disabled=true;clearTimeout(tundaPamer);try{await kirimAkun('/api/hapus-akun',{yakin:true});akun=null;location.hash='profil'}catch(x){b.disabled=false;b.querySelector('small').textContent='Gagal menghapus, coba lagi'}};
 if(akun)$('keluar').onclick=async()=>{await kirimAkun('/api/logout').catch(()=>{});akun=null;location.hash='profil'};
 app.querySelectorAll('[data-privasi]').forEach(b=>b.onclick=async()=>{const k=b.dataset.privasi;b.disabled=true;try{await kirimPrivasi({[k]:!akun.privasi[k]});if(location.hash==='#setelan')halamanSetelan()}catch{b.disabled=false}});
 $('bahasa').onclick=()=>{store.set('bahasa',en?'id':'en');location.reload()};
 $('ringan').onclick=e=>{const v=!store.get('ringan',false);store.set('ringan',v);document.body.classList.toggle('ringan',v);e.currentTarget.querySelector('.saklar').classList.toggle('on',v)};
 app.querySelectorAll('[data-warna],[data-huruf]').forEach(b=>b.onclick=()=>{const w=b.dataset.warna;store.set(w?'warnaChat':'hurufChat',w||+b.dataset.huruf);b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
-$('reset').onclick=async()=>{if(await tanya('Hapus semua data?','Profil, riwayat, dan komik tersimpan akan hilang.','Hapus')){clearTimeout(tundaPamer);if(akun)try{await kirimPrivasi({riwayat:false,favorit:false})}catch{}try{localStorage.clear()}catch{}location.hash='';location.reload()}}}
+$('reset').onclick=async()=>{if(await tanya('Hapus semua data?','Profil, riwayat, dan komik tersimpan akan hilang.','Hapus')){clearTimeout(tundaPamer);if(akun)try{await kirimPrivasi({riwayat:false,favorit:false})}catch{}try{await hapusUnduhan();await hapusCache();localStorage.clear()}catch{}location.hash='';location.reload()}}}
 function halamanTema(){
 const mode=store.get('mode','gelap'),w=store.get('warna','mono');
 app.innerHTML=kepalaS('setelan','Tema')
@@ -1212,8 +1346,28 @@ g.onload=()=>{const k=document.createElement('canvas');k.width=k.height=256;cons
 k.getContext('2d').drawImage(g,(g.width-m)/2,(g.height-m)/2,m,m,0,0,256,256);URL.revokeObjectURL(u);foto=fotoBaru=k.toDataURL('image/jpeg',.85);$('epFoto').innerHTML=isiFoto()};g.src=u};
 $('epSimpan').onclick=()=>{store.set('nama',$('epNama').value.trim());store.set('username',$('epUser').value.trim().replace(/^@+/,''));store.set('bio',$('epBio').value.trim());
 if(fotoBaru)store.set('foto',fotoBaru);sinkron();location.hash='profil'}}
+function geserNav(nav){
+  const l=document.createElement('div');l.id='lensa';nav.append(l);
+  const a=[...nav.querySelectorAll('a')];let x0=null,seret=false,i=0,baru=false;
+  const taruh=()=>{const t=nav.querySelector('a.on');l.style.opacity=t?1:0;if(t&&t.offsetWidth){l.style.width=t.offsetWidth+'px';l.style.transform=`translateX(${t.offsetLeft}px)`}};
+  new MutationObserver(()=>{if(!seret)requestAnimationFrame(taruh)}).observe(nav,{subtree:true,attributes:true,attributeFilter:['class','hidden','style'],attributeOldValue:false});
+  new ResizeObserver(taruh).observe(nav);
+  nav.addEventListener('pointerdown',e=>{x0=e.clientX;baru=false});
+  nav.addEventListener('pointermove',e=>{
+    if(x0===null)return;
+    if(!seret){if(Math.abs(e.clientX-x0)<8)return;seret=true;nav.setPointerCapture(e.pointerId);nav.classList.add('seret')}
+    const w=a[0].offsetWidth,kiri=a[0].offsetLeft,x=Math.min(Math.max(e.clientX-nav.getBoundingClientRect().left-w/2,kiri),a[a.length-1].offsetLeft);
+    i=Math.round((x-kiri)/w);l.style.opacity=1;l.style.width=w+'px';l.style.transform=`translateX(${x}px)`;
+    a.forEach((t,n)=>t.classList.toggle('dekat',n===i));
+  });
+  const lepas=e=>{x0=null;if(!seret)return;seret=false;baru=true;nav.classList.remove('seret');a.forEach(t=>t.classList.remove('dekat'));
+    if(e.type==='pointerup')location.hash=a[i].getAttribute('href');setTimeout(taruh,60)};
+  nav.addEventListener('pointerup',lepas);nav.addEventListener('pointercancel',lepas);
+  nav.addEventListener('click',e=>{if(baru){e.preventDefault();baru=false}},true);
+  a.forEach(t=>{t.draggable=false;t.setAttribute('aria-label',t.textContent)});
+}
 function pasangNav(nav,tabs){
-nav.innerHTML=tabs.map(([k,t])=>`<a href="#${k}"><i><svg viewBox="0 0 24 24"><path d="${ikon[k]}"/></svg></i><span>${t}</span></a>`).join('')}
+nav.innerHTML=tabs.map(([k,t])=>`<a href="#${k}"><i><svg viewBox="0 0 24 24"><path d="${ikon[k]}"/></svg></i><span>${t}</span></a>`).join('');geserNav(nav)}
 document.body.classList.toggle('ringan',store.get('ringan',false));
 document.body.insertAdjacentHTML('beforeend',`<a id="fab" href="#chat" aria-label="Chat publik">${sv('chat')}</a>`);
 const aturChat=()=>{const h=location.hash.slice(1)||'beranda';document.body.classList.toggle('dichat',h==='chat'||h.startsWith('dm-'));document.getElementById('fab').hidden=h!=='profil'};
@@ -1269,6 +1423,7 @@ render();await tunggu(400);const i=document.getElementById('intro');i.classList.
 @keyframes ghostFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}
 .eventReward .eventHead{position:relative;z-index:3;min-height:0!important;margin:0 0 4px}.eventReward .eventHead small{color:#ff858c!important}.eventReward .eventHead h3{font-size:25px}.eventReward>p{position:relative;z-index:3;max-width:none!important;color:#c8c5ce!important}.eventReward .rewardList{position:relative;z-index:3;max-width:none!important}.eventReward .rewardShop{position:relative;z-index:3;background:linear-gradient(100deg,#a72b3b,#e34a58)!important;color:#fff!important}
 @media(max-width:390px){.eventReward .ghostScene{height:175px}.eventReward .ghostGrave{height:165px}.eventReward .ghostMascot{width:86px;height:86px;right:calc(50% - 125px)}}
+img.emo{display:inline-block!important;width:1.15em!important;height:1.15em!important;margin:0 .05em!important;padding:0!important;border:0!important;border-radius:0!important;vertical-align:-.2em;position:static!important;object-fit:contain}
 </style>
 </body></html>
 <style>
@@ -1425,6 +1580,7 @@ body.membaca .hal img{height:auto;max-width:100%}
 /* Satu font biasa, tanpa huruf kapital semua. */
 *,*::before,*::after{font-family:Poppins,KomikuSans,system-ui,sans-serif!important;text-transform:none!important;letter-spacing:normal!important}
 h1,h2,h3,.tombol3 button{text-transform:capitalize!important}
+.pfAtas h2,.pfAtas h2 *,.kartuU h2{text-transform:none!important}
 /* Komik rekomendasi: #1 tinggi penuh, sisanya dua per kolom. */
 .rekom{display:grid;grid-template-rows:repeat(2,238px);grid-auto-flow:column;grid-auto-columns:min(52%,230px);gap:12px 10px;overflow-x:auto;scrollbar-width:none}
 .rekom>a{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;padding:36px 11px 10px;border-radius:12px;background:#17181a;color:#fff;text-decoration:none}
@@ -1492,3 +1648,134 @@ html,body{overflow-x:clip}
 #bTamu,.tombolApk{display:block;width:300px;max-width:100%;margin:12px auto 0;padding:12px;border-radius:10px;font-weight:600}
 .tombolApk{margin-top:0;background:#fff!important;color:#000!important;border:0}
 </style>
+
+<style>
+.kTab{display:flex;gap:4px;padding:4px;margin:8px 0 20px;border-radius:99px;background:#8882}
+.kTab button{flex:1;border:0!important;border-radius:99px!important;background:none!important;color:var(--mute);padding:13px 4px;font-weight:500}
+.kTab button.aktif{background:#8884!important;color:var(--ink)}
+.kKosong{text-align:center;padding:40px 24px}.kKosong>span{display:inline-grid;place-items:center;width:96px;height:96px;border-radius:50%;background:#8882;margin-bottom:18px}.kKosong svg{width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:2}
+.kKosong b{display:block;font-size:18px}.kKosong p{color:var(--mute);margin:10px 0 18px}.kKosong a{display:inline-block;background:var(--ink);color:var(--bg);border-radius:99px;padding:14px 24px;font-weight:600}
+.kMasuk{margin-top:24px;padding:16px;border-radius:14px;background:#8882}.kMasuk p{color:var(--mute);margin:4px 0 14px;font-size:13px}.kMasuk a{display:block;text-align:center;padding:12px;border-radius:99px;border:1px solid #8886;font-weight:600}
+</style>
+<style>
+/* Border kartu komik */
+.cover{border:1px solid #ffffff1f!important;border-radius:12px!important;box-shadow:0 2px 8px #0006!important}
+:root[data-theme=light] .cover{border-color:#0000001f!important}
+</style>
+<style>
+/* Navbar: ikon saja, indikator bisa digeser */
+nav{bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;background:var(--card)!important;width:auto!important;left:16px!important;right:16px!important;max-width:420px!important;margin:auto;padding:6px!important;border-radius:40px!important;border:1px solid #8884!important;touch-action:none}
+nav a,nav a.on{position:relative;z-index:1;flex:1!important;width:auto!important;height:52px!important;padding:0!important;display:flex;align-items:center;justify-content:center;transition:color .2s!important}
+nav a span,nav a.on span{display:none!important}
+nav a.on,nav a.dekat{color:var(--bg)!important}nav a i{background:none!important;color:inherit!important}nav a svg{stroke:currentColor!important}nav a.on :is(i,svg),nav a.dekat :is(i,svg){color:var(--bg)!important}nav.seret a.on:not(.dekat){color:var(--mute)!important}
+#lensa{left:0!important;top:6px!important;height:52px!important;width:0;background:var(--ink)!important;box-shadow:none!important;border-radius:30px;transition:transform .35s cubic-bezier(.3,1.4,.5,1),width .2s,scale .2s!important}
+nav.seret #lensa{transition:scale .2s!important;scale:1.12}
+/* Chat publik */
+.cRapi .cJudul b{font-size:19px}.cRapi .cOnline{justify-content:center;margin:2px 0 6px;font-size:13px}
+.cRapi .cAwas{font-size:11px!important;padding:6px 10px!important;margin:4px 12px!important}
+.cRapi .cBaris{display:flex!important;flex-direction:row!important;align-items:flex-start;justify-content:flex-start;gap:8px;margin:10px 0 0!important}
+.cRapi .cBaris.aku{flex-direction:row-reverse!important}
+.cRapi .cBaris>div:first-child{flex:none;width:48px}
+.cRapi .gelembung{flex:0 1 auto!important;width:auto!important;min-width:90px;max-width:78%!important;margin:0!important;padding:11px 14px 8px!important;border:0!important;border-radius:18px 18px 18px 5px!important;background:#242426!important;color:#fff!important;overflow-wrap:anywhere}
+.cRapi .aku .gelembung{border-radius:18px 18px 5px 18px!important;background:var(--warnaC)!important;color:#000!important}
+.cRapi .aku .gelembung :is(p,.cNama b,.cWaktu,.cWaktu button,.cKutip,.cKutip b,.cKomik b){color:#000!important}
+.cRapi .gelembung p{margin:4px 0 0!important;text-align:left}
+.cRapi .cNama{display:flex;align-items:center;gap:6px}.cRapi .cVerif{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#1d9bf0;color:#fff;font:700 11px/1 sans-serif}
+.cRapi .cLencana{display:flex!important;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.cRapi .cLv,.cRapi .cTop{padding:3px 11px;border-radius:99px;font-size:12px;font-weight:700;color:#fff!important;background:linear-gradient(90deg,#2f6f80,#10252e)}
+.cRapi .cTop{background:linear-gradient(90deg,#6b5a2a,#3a311a);color:#ffd971!important}
+.cRapi .cWaktu{display:flex;justify-content:flex-end;gap:10px;margin-top:5px;font-size:11px;opacity:.6}
+.cRapi .cBaris.sambung{margin-top:3px!important}.cRapi .sambung>div:first-child{visibility:hidden;height:0}.cRapi .sambung :is(.cNama,.cLencana){display:none!important}
+.cRapi .cKirim>div:not(.cariK,.emoP,#tagC){display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:6px}
+.cRapi .cKirim>div>.bingkai{order:0!important}
+.cRapi .cKirim>div>input{order:1!important;flex:1 1 0!important;min-width:0;width:0;margin:0!important;border-radius:99px!important;padding:13px 16px!important}
+.cRapi .cKirim>div>button{order:2!important;flex:none;margin:0!important}.cRapi .cKirim>div>#kirimC{order:3!important}
+/* Unduhan dan tag user */
+.unduhL a{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.unduhL .cover{width:56px;height:76px;flex:none;padding:0;font-size:0!important}.unduhL b{flex:1;min-width:0}.unduhL span{flex:none;white-space:nowrap}
+#tagC{display:flex;flex-wrap:nowrap!important;gap:6px;overflow-x:auto;padding:0 2px 8px}#tagC[hidden]{display:none}
+#tagC button{flex:none;border:0;border-radius:99px;padding:8px 14px;background:#232528;color:#fff;font-size:13px}
+.tagU{font-weight:700;color:#6cb8ff}.cRapi .aku .gelembung p .tagU{color:#0b5cad!important}
+.cRapi .ditag .gelembung{box-shadow:0 0 0 2px #ffc933!important}
+</style>
+<script>
+// Chat publik: pesan beruntun dari orang yang sama digabung (tanpa avatar dan nama berulang).
+new MutationObserver(()=>{
+  const isi=location.hash==='#chat'&&document.getElementById('isiC');if(!isi)return;
+  isi.closest('.cLayar').classList.add('cRapi');
+  let lalu;
+  for(const el of isi.children){
+    const u=el.matches('.cBaris')?el.querySelector('[data-u]')?.dataset.u:null;
+    el.classList.toggle('sambung',!!u&&u===lalu);lalu=u;
+  }
+}).observe(document.body,{childList:true,subtree:true});
+</script>
+<style>
+/* Kunci navbar: selalu di tengah, warna solid, jarak kiri-kanan sama */
+body #nav#nav{left:0!important;right:0!important;margin:0 auto!important;width:calc(100% - 32px)!important;max-width:400px!important;box-sizing:border-box;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;height:66px;padding:6px!important;gap:0!important;justify-content:space-between!important;border:1px solid #8883!important;border-radius:33px!important;background:color-mix(in srgb,var(--bg) 40%,transparent)!important;-webkit-backdrop-filter:blur(16px) saturate(180%)!important;backdrop-filter:blur(16px) saturate(180%)!important;box-shadow:0 8px 24px #0004!important;transform:none!important}
+body.ringan #nav#nav{background:color-mix(in srgb,var(--bg) 72%,transparent)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body #nav#nav[hidden]{display:none!important}
+body #nav#nav a{flex:1 1 0!important;min-width:0;max-width:none!important;margin:0!important}
+body #nav#nav a i{width:auto!important;height:auto!important}
+body #nav#nav #lensa{top:6px!important}
+</style>
+<style>
+/* Lencana omamori */
+.omamori{display:block;flex:none;width:64px;height:84px}.omamori.kunci{filter:grayscale(1);opacity:.35}
+.lcUtama{display:flex;flex-direction:column;align-items:center;gap:6px;padding:24px 20px;border-radius:24px;text-align:center;border:1px solid var(--line);background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--w) 45%,transparent),transparent 70%),var(--card)}
+.lcUtama .omamori{width:120px;height:158px}.lcUtama h2,.lcUtama p{margin:0}.lcUtama progress{width:100%;height:6px;margin-top:8px;accent-color:var(--w)}
+.lcRak{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px;margin:20px 0}
+.lcRak>div{display:flex;flex-direction:column;align-items:center;gap:4px;padding-bottom:12px;border-top:6px solid #7a4a2b}
+.lcRak .omamori{width:84px;height:110px}.lcRak .kini{background:color-mix(in srgb,var(--ink) 10%,transparent);border-radius:0 0 18px 18px}.lcRak small{opacity:.6}
+.lcChip{display:inline-flex;align-items:center;gap:6px;padding:3px 12px 3px 8px;border-radius:99px;background:var(--w);color:#fff;font-size:12px;font-weight:700;text-decoration:none}
+.lcChip .omamori{width:18px;height:24px}
+.lcBaru .omamori{width:120px;height:158px;margin:auto}
+</style>
+<style>
+.bd-sakura .hiasan img,.bd-kitsune .hiasan img,.bd-imlek .hiasan img,.bd-natal .hiasan img,.bd-hutan .hiasan img,.bd-hujan .hiasan img,.bd-anjing .hiasan img,.bd-kucing .hiasan img,.bd-bunga .hiasan img{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--w) 60%,#0000))}
+body.ringan .toko .hiasan img{filter:none}
+</style>
+<style>
+/* Kartu nama */
+.kn{background:linear-gradient(#0004,#0004),var(--kn) center/cover no-repeat!important;color:#fff!important;text-shadow:0 1px 4px #000,0 0 8px #0009}
+.kn :is(h2,b,small,strong,p,.mute){color:#fff!important;opacity:1}
+.knAtas.kn{border-radius:24px;padding:18px 10px 14px}.knAtas>p{margin:4px 0}
+.knKartu{display:flex;align-items:center;gap:14px;aspect-ratio:16/9;padding:0 22px;border-radius:20px;border:1px solid var(--line);background:var(--card);text-align:left}
+.knKartu .bingkai{width:80px;height:80px;flex:none}.knKartu b{display:block;font-size:19px}
+.knDaftar{display:grid;gap:12px;margin:18px 0}
+.knDaftar>button{padding:8px;border:1px solid var(--line)!important;border-radius:24px;background:none!important;color:var(--ink);text-align:left}
+.knDaftar>button.pilih{border-color:var(--ink)!important}
+.knDaftar span{display:flex;justify-content:space-between;align-items:center;padding:8px 6px 2px}.knDaftar em{display:flex;align-items:center;gap:4px;font-style:normal}
+#tBeli{width:100%}
+.knDaftar>button{display:block!important;width:100%}
+.knDaftar .knKartu,#knBesar .knKartu{justify-content:flex-start!important}
+.knKartu .bingkai{margin:0!important}
+.knAtas{margin-top:12px}
+body.ringan .kn{background:linear-gradient(135deg,#2a2d3a,#15161c)!important}
+</style>
+<style>
+/* Popup profil bertema kartu nama */
+.kartuU.pop{position:fixed;padding:14px 14px 18px;overflow-x:hidden;--kw:#8a8f9c;border:1px solid color-mix(in srgb,var(--kw) 70%,transparent)!important;background:radial-gradient(circle at 50% 100%,color-mix(in srgb,var(--kw) 34%,transparent),transparent 70%),color-mix(in srgb,var(--kw) 14%,var(--bg))!important;box-shadow:0 0 36px color-mix(in srgb,var(--kw) 45%,transparent)!important;outline:0}
+.popX{display:block;border:0!important;background:none!important;width:40px!important;margin:0 0 4px!important;padding:6px 0!important;font-size:26px;line-height:1;text-align:left}
+.popBanner{height:136px;border-radius:20px;background:linear-gradient(135deg,#3a3f52,#1b1d26)}
+.popBanner.kn{background:var(--kn) center/cover no-repeat!important}
+body.ringan .popBanner.kn{background:linear-gradient(135deg,var(--kw),#15161c)!important}
+.pop .popAva{position:relative;display:flex;justify-content:center;margin-top:-58px}
+.pop .popAva .bingkai{width:116px;height:116px;margin:0}
+.pop h2{margin:6px 0 8px}.popChip{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+.popChip>span{padding:4px 12px;border-radius:99px;border:1px solid var(--kw);font-size:13px;font-weight:700}
+.pop .kuAngka{background:none}
+.jatuh{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:inherit;z-index:3}
+.jatuh i{position:absolute;top:-24px;width:16px;height:16px;background:center/contain no-repeat;opacity:0}
+body.ringan .jatuh{display:none}@media(prefers-reduced-motion:reduce){.jatuh{display:none}}
+.pop.t-sakura{--kw:#ff8fbd}.t-sakura .jatuh i{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%27-20%20-20%2040%2040%27%3E%3Cpath%20d%3D%27M0%2016C-18%204-16-16-6-18L0-10%206-18C16-16%2018%204%200%2016Z%27%20fill%3D%27%23ffaacb%27/%3E%3C/svg%3E")}
+.pop.t-kitsune{--kw:#ff8a2a}.t-kitsune .jatuh i{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%27-20%20-20%2040%2040%27%3E%3Cpath%20d%3D%27M0%2018C-16%2016-16-2-5-12C-4-4%203-8%202-19C14-9%2018%204%2011%2013Q7%2018%200%2018Z%27%20fill%3D%27%2349b8ff%27/%3E%3Cpath%20d%3D%27M0%2015C-8%2012-6%202%200-4C6%202%209%2012%200%2015Z%27%20fill%3D%27%23e6fbff%27/%3E%3C/svg%3E")}
+.pop.t-gugur{--kw:#ff9a2a}.t-gugur .jatuh i{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%27-20%20-20%2040%2040%27%3E%3Cpath%20d%3D%27M0-18L5-8%2014-12%2010-2%2019%201%209%207%2011%2014%201%2010V19H-1V10L-11%2014-9%207-19%201-10-2-14-12-5-8Z%27%20fill%3D%27%23ff7a2a%27/%3E%3C/svg%3E")}
+.pop.t-hujan{--kw:#4db2ff}.t-hujan .jatuh i{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%27-20%20-20%2040%2040%27%3E%3Cpath%20d%3D%27M0-18C7-6%2010%200%2010%206A10%2010%200%200%201-10%206C-10%200-7-6%200-18Z%27%20fill%3D%27%238fd4ff%27/%3E%3C/svg%3E")}
+.pop.t-salju{--kw:#a9d4ff}.t-salju .jatuh i{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%27-20%20-20%2040%2040%27%3E%3Cpath%20d%3D%27M0-17V17M-15-8L15%208M-15%208L15-8M-5-13L0-8%205-13M-5%2013L0%208%205%2013%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272.5%27%20stroke-linecap%3D%27round%27/%3E%3C/svg%3E")}
+.pop.t-imlek{--kw:#ff4a2a}.t-imlek .jatuh i{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%27-20%20-20%2040%2040%27%3E%3Ccircle%20r%3D%2716%27%20fill%3D%27%23ffcf3f%27%20stroke%3D%27%239a6a10%27%20stroke-width%3D%273%27/%3E%3Cpath%20d%3D%27M-5-5H5V5H-5Z%27%20fill%3D%27%23a81818%27/%3E%3C/svg%3E")}
+.pop.t-forest{--kw:#8fd94a}.t-forest .jatuh i{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%27-20%20-20%2040%2040%27%3E%3Cpath%20d%3D%27M0-18C13-8%2013%208%200%2018C-13%208-13-8%200-18Z%27%20fill%3D%27%237cc44a%27/%3E%3Cpath%20d%3D%27M0-13V14%27%20stroke%3D%27%23d9f5b0%27%20stroke-width%3D%271.5%27/%3E%3C/svg%3E")}
+.pop.t-bintang{--kw:#ffd95a}.t-bintang .jatuh i{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%27-20%20-20%2040%2040%27%3E%3Cpath%20d%3D%27M0-18L5-5%2018-5%208%204%2012%2017%200%209-12%2017-8%204-18-5-5-5Z%27%20fill%3D%27%23ffe58a%27/%3E%3C/svg%3E")}
+</style>
+<script src="/emoji.js?v=2" defer></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})</script>
