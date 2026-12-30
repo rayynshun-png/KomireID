@@ -22,10 +22,11 @@ const HEAD = {
   referer: BASE + '/'
 };
 
-// proxies.txt: host:port:user:pass per baris. Tanpa file ini, koneksi langsung.
+// Format proxy: host:port:user:pass. Tanpa PROXIES atau proxies.txt, koneksi langsung.
 function loadProxies() {
-  let text;
-  try {
+  // Di hosting: isi variabel PROXIES (boleh dipisah koma). Di lokal: proxies.txt.
+  let text = (process.env.PROXIES || '').replaceAll(',', '\n');
+  if (!text) try {
     text = readFileSync(new URL('../proxies.txt', import.meta.url), 'utf8');
   } catch (e) {
     if (e.code === 'ENOENT') return [];
