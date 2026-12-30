@@ -238,6 +238,8 @@ export async function akun(req, res, path) {
 export const siapa = (req) => cari(req);
 export const adalahOwner = (req) => owner(cari(req));
 export const idPublik = idDari;
+export const userDariPid = (pid) => Object.values(users).find((u) => idDari(u) === pid);
+export { simpan };
 export const profilPublik = publik;
 export const statusChat = (u) => {
   const s = skor(u);

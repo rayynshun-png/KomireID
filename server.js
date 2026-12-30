@@ -11,6 +11,7 @@ import * as kiryuu from './scrape/kiryuu.js';
 import { createMerger } from './merge.js';
 import { akun, hadiah, adalahOwner } from './akun.js';
 import { chat } from './chat.js';
+import { teman } from './teman.js';
 import os from 'node:os';
 
 const { request } = voratoon;
@@ -251,6 +252,7 @@ http.createServer(async (req, res) => {
 
     if (url.pathname === '/api/admin/sumber') return adalahOwner(req) ? send(res, 200, await cekSistem()) : send(res, 403, { error: 'Khusus owner' });
     if (await chat(req, res, url.pathname)) return;
+    if (await teman(req, res, url.pathname)) return;
     if (await akun(req, res, url.pathname)) return;
     if (a === 'cover') return await savedCover(res, b);
     if (a === 'img') return await image(res, url.searchParams.get('u'));
