@@ -54,7 +54,9 @@ export async function chat(req, res, path) {
     if (m && (m.pid === pid || adalahOwner(req))) { pesan.splice(pesan.indexOf(m), 1); simpan(); siar({ hapus: m.id }); }
     return json(res, 200, {}), true;
   }
-  const teks = String(d.teks || '').trim().slice(0, 255);
+  const id = String(d.komik?.id || ''), judul = String(d.komik?.judul || '').trim().slice(0, 150);
+  const komik = /^[\w%-]{1,180}$/.test(id) && judul ? { id, judul } : null;
+  const teks = (String(d.teks || '').trim() || (komik ? '📖 ' + judul : '')).slice(0, 255);
   if (!teks) return json(res, 400, { error: 'Pesan kosong' }), true;
   if (Date.now() - (terakhir.get(pid) || 0) < 1500) return json(res, 429, { error: 'Pelan-pelan' }), true;
   terakhir.set(pid, Date.now());
@@ -63,6 +65,7 @@ export async function chat(req, res, path) {
   // Top 1 cuma satu orang: cabut dari pemegang lama.
   if (orang[pid].top) for (const [id, o] of Object.entries(orang)) if (id !== pid) o.top = false;
   const m = { id: Date.now() + '-' + pid, pid, teks, t: Date.now() };
+  if (komik) m.komik = komik;
   // Kutipan diambil dari pesan asli di server, jadi tidak bisa dipalsukan.
   const b = pesan.find((x) => x.id === d.balas);
   if (b) m.balas = { pid: b.pid, nama: orang[b.pid]?.nama || '?', teks: b.teks.slice(0, 80) };
