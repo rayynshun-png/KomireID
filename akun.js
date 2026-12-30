@@ -102,7 +102,12 @@ const cari = (req) => { const t = token(req); return t && Object.values(users).f
 const asli = (u) => ({ nama: u.namaSendiri || u.nama, foto: u.fotoSendiri || u.foto, xp: u.xp, border: u.border, kartu: u.kartu || 'kn-polos' });
 // Privasi: profil terlihat secara bawaan, riwayat dan favorit tersembunyi sampai pemiliknya menyalakan.
 const privasi = (u) => ({ profil: true, riwayat: false, favorit: false, ...u.privasi });
-const idDari = (u) => hash(Object.keys(users).find((k) => users[k] === u)).slice(0, 12);
+// Disimpan sekali per akun, supaya leaderboard tidak menghitung ulang terus.
+const pidIngat = new WeakMap();
+const idDari = (u) => {
+  if (!pidIngat.has(u)) pidIngat.set(u, hash(Object.keys(users).find((k) => users[k] === u)).slice(0, 12));
+  return pidIngat.get(u);
+};
 const publik = (u) => privasi(u).profil ? { ...asli(u), pid: idDari(u) } : { nama: 'Pengguna privat', foto: '', xp: u.xp, border: 'polos' };
 const saatHapus = [];
 export const pantauHapus = (f) => saatHapus.push(f);

@@ -20,6 +20,9 @@ const PORT = process.env.PORT || 3000;
 const PUBLIC = path.join(__dirname, 'public');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.gif': 'image/gif', '.webp': 'image/webp', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json' };
 const sharp = await import('sharp').then((m) => m.default, () => null);
+// Hemat RAM: matikan cache internal sharp dan proses gambar satu per satu.
+sharp?.cache(false);
+sharp?.concurrency(1);
 
 // Sumber data: scraper, hasilnya disimpan sementara di memori agar situs sumber tidak dibanjiri.
 const sources = [
@@ -29,6 +32,22 @@ const sources = [
   { name: 'kiryuu', prefix: 'k', referer: kiryuu.referer, actions: kiryuu.actions }
 ];
 const cache = new Map();
+// Cache dibatasi menurut ukuran, bukan cuma jumlah, supaya RAM tidak habis.
+const BATAS_CACHE = 15e6;
+let ukuranCache = 0;
+function buangCache(key) {
+  const lama = cache.get(key);
+  if (lama) { ukuranCache -= lama.size; cache.delete(key); }
+}
+// JSON.parse membuat salinan teks baru. Tanpa ini, potongan teks hasil scrape bisa menahan seluruh HTML halaman di memori.
+function simpanCache(key, data, expires) {
+  const json = JSON.stringify(data), salinan = JSON.parse(json);
+  buangCache(key);
+  cache.set(key, { data: salinan, expires, size: json.length });
+  ukuranCache += json.length;
+  while (cache.size > 500 || ukuranCache > BATAS_CACHE) buangCache(cache.keys().next().value);
+  return salinan;
+}
 // Data lama (maksimal 1 jam) langsung dipakai sambil diperbarui di belakang layar.
 const pending = new Map();
 async function scrape(source, action, input) {
@@ -39,11 +58,10 @@ async function scrape(source, action, input) {
     const job = (async () => {
       const r = await source.actions[action].run(input);
       if (!r.ok) throw new Error(source.name + ' ' + r.data.message);
-      if (cache.size >= 500) cache.delete(cache.keys().next().value);
       const minutes = action === 'chapter' ? 60 : action === 'detail' || action === 'chapters' ? 15 : 3;
-      cache.set(key, { data: r.data, expires: Date.now() + minutes * 60 * 1000 });
+      const data = simpanCache(key, r.data, Date.now() + minutes * 60 * 1000);
       persist();
-      return r.data;
+      return data;
     })().finally(() => pending.delete(key));
     pending.set(key, job);
   }
@@ -90,7 +108,7 @@ function persist() {
   saving ||= setTimeout(() => {
     saving = null;
     writeFile(CACHE_FILE, JSON.stringify({ cache: [...cache], hosts: [...imageHosts] })).catch((e) => console.error(e.message));
-  }, 5000);
+  }, 60000);
 }
 
 function img(u, source) {
@@ -101,13 +119,20 @@ function img(u, source) {
 const kecil = (u) => u && u + '&w=360';
 // Cover diperkecil jadi WebP; kalau sharp gagal, kirim gambar asli.
 const coverCache = new Map();
+let coverUkuran = 0;
 async function perkecil(key, g) {
   if (!sharp) return g;
   if (!coverCache.has(key)) {
     try {
       const data = await sharp(g.data).resize({ width: 360, withoutEnlargement: true }).webp({ quality: 75 }).toBuffer();
-      if (coverCache.size >= 600) coverCache.delete(coverCache.keys().next().value);
+      coverUkuran += data.length - (coverCache.get(key)?.data.length || 0);
       coverCache.set(key, { type: 'image/webp', data });
+      // Maks. 25 MB.
+      for (const [k, v] of coverCache) {
+        if (coverUkuran <= 25e6 || k === key) break;
+        coverCache.delete(k);
+        coverUkuran -= v.data.length;
+      }
     } catch { return g; }
   }
   return coverCache.get(key);
@@ -245,7 +270,7 @@ async function api(res, url, id, c, n, req) {
 
 try {
   const saved = JSON.parse(await readFile(CACHE_FILE, 'utf8'));
-  for (const [k, v] of saved.cache) cache.set(k, v);
+  for (const [k, v] of saved.cache) simpanCache(k, v.data, v.expires);
   for (const [k, v] of saved.hosts) imageHosts.set(k, v);
 } catch (e) {
   if (e.code !== 'ENOENT') console.error('cache.json:', e.message);
