@@ -11,9 +11,9 @@ const OWNER = 'rezaanugrahramadhan34@gmail.com';
 const owner = (u) => !!u && u.email === OWNER;
 export const BORDER = [
   { id: 'polos', nama: 'Polos', kat: 'Dasar', desk: 'Tanpa hiasan', harga: 0 },
-  { id: 'ombak', nama: 'Pelampung', kat: 'Laut', desk: 'Pelampung, ombak, dan minuman', harga: 300 },
+  { id: 'ombak', nama: 'Kristal Es', kat: 'Elemen', desk: 'Kepingan salju dan kristal dingin', harga: 300 },
   { id: 'emas', nama: 'Madu Lebah', kat: 'Taman', desk: 'Lebah, madu, dan bunga', harga: 300 },
-  { id: 'sihir', nama: 'Neon Geometric', kat: 'Fantasi', desk: 'Garis neon dan bintang geometris', harga: 350 },
+  { id: 'sihir', nama: 'Daun Kristal', kat: 'Fantasi', desk: 'Daun kristal biru dan permata', harga: 350 },
   { id: 'akatsuki', nama: 'Akatsuki', kat: 'Fantasi', desk: 'Awan merah dan gagak', harga: 400 }
 ];
 
@@ -185,10 +185,11 @@ export async function akun(req, res, path) {
         simpan();
         kirim(res, 200, {}, kue(req, '', 0));
       } else if (path === '/api/profil') {
-        // Foto dan nama pilihan sendiri, supaya ikut berubah di leaderboard.
+        // Foto dan nama pilihan sendiri, supaya ikut berubah di leaderboard & chat.
         if (typeof data.foto === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(data.foto)) u.fotoSendiri = data.foto;
         if (typeof data.nama === 'string' && data.nama.trim()) u.namaSendiri = data.nama.trim().slice(0, 30);
         simpan();
+        saatPrivasi(idDari(u), publik(u)); // sync ke chat publik
         kirim(res, 200, { user: pribadi(u) });
       } else {
         const b = BORDER.find((x) => x.id === data.id);
@@ -198,6 +199,7 @@ export async function akun(req, res, path) {
           if (!u.punya.includes(b.id)) { u.koin -= b.harga; u.punya.push(b.id); }
           u.border = b.id;
           simpan();
+          saatPrivasi(idDari(u), publik(u)); // sync border ke chat
           kirim(res, 200, { user: pribadi(u) });
         }
       }

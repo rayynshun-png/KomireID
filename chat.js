@@ -11,13 +11,19 @@ const klien = new Set(), orang = {}, terakhir = new Map();
 const simpan = () => pakaiDb ? simpanDb('chat', { publik: { pesan, orang } }) : writeFile(FILE, JSON.stringify({ pesan, orang }), (e) => e && console.error(e.message));
 if (!Array.isArray(pesan)) { Object.assign(orang, pesan.orang); pesan = pesan.pesan || []; }
 const siar = (d) => klien.forEach((r) => r.write(`data: ${JSON.stringify(d)}\n\n`));
-// Privasi profil berubah: nama dan foto di pesan lama ikut disesuaikan.
+// Privasi / foto / nama / border berubah: update orang + siarkan ke semua klien chat.
 pantauPrivasi((pid, p) => {
   const o = orang[pid];
-  if (!o) return;
-  for (const m of pesan) if (m.balas && (m.balas.pid === pid || (!m.balas.pid && m.balas.nama === o.nama))) Object.assign(m.balas, { pid, nama: p.nama });
-  Object.assign(o, { nama: p.nama, foto: p.foto, border: p.border });
+  if (!o) {
+    // belum pernah chat, tetap simpan data terbaru biar pas kirim pesan pertama sudah benar
+    orang[pid] = { nama: p.nama, foto: p.foto, border: p.border, lv: Math.floor((p.xp || 0) / 50) + 1 };
+  } else {
+    for (const m of pesan) if (m.balas && (m.balas.pid === pid || (!m.balas.pid && m.balas.nama === o.nama))) Object.assign(m.balas, { pid, nama: p.nama });
+    Object.assign(o, { nama: p.nama, foto: p.foto, border: p.border });
+  }
   simpan();
+  // broadcast update profil ke semua yang lagi buka chat
+  siar({ profil: { pid, nama: p.nama, foto: p.foto, border: p.border } });
 });
 const siarOnline = () => siar({ online: new Set([...klien].map((r) => r.pid || r)).size });
 setInterval(() => klien.forEach((r) => r.write(': hidup\n\n')), 25000).unref();
