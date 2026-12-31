@@ -24,7 +24,19 @@ export const BORDER = [
   { id: 'hujan', nama: 'Hujan', kat: 'Elemen', desk: 'Awan, petir, dan tetesan air', harga: 400 },
   { id: 'anjing', nama: 'Anjing', kat: 'Hewan', desk: 'Telinga, ekor goyang, dan tulang', harga: 300 },
   { id: 'kucing', nama: 'Kucing', kat: 'Hewan', desk: 'Telinga, kumis, dan lonceng', harga: 300 },
-  { id: 'bunga', nama: 'Bunga', kat: 'Taman', desk: 'Aneka bunga dan kupu-kupu', harga: 350 }];
+  { id: 'bunga', nama: 'Bunga', kat: 'Taman', desk: 'Aneka bunga dan kupu-kupu', harga: 350 },
+  // Eksklusif: tidak bisa dibeli, hanya diberikan owner.
+  { id: 'x-mawar', nama: 'Mawar Eksklusif', kat: 'Eksklusif', desk: 'Rangkaian mawar dan hati', harga: 0 },
+  { id: 'x-mata', nama: 'Mata Eksklusif', kat: 'Eksklusif', desk: 'Sulur hitam dengan mata merah', harga: 0 },
+  { id: 'x-venom', nama: 'Venom Eksklusif', kat: 'Eksklusif', desk: 'Duri ungu gelap', harga: 0 },
+  { id: 'x-rahang', nama: 'Rahang Eksklusif', kat: 'Eksklusif', desk: 'Lingkaran taring merah', harga: 0 },
+  { id: 'x-sayap', nama: 'Sayap Eksklusif', kat: 'Eksklusif', desk: 'Sayap putih dan lingkaran emas', harga: 0 },
+  { id: 'x-api', nama: 'Api Eksklusif', kat: 'Eksklusif', desk: 'Api biru dan bintang', harga: 0 },
+  { id: 'x-naga', nama: 'Naga Eksklusif', kat: 'Eksklusif', desk: 'Naga hijau mengejar mutiara', harga: 0 },
+  { id: 'x-rantai', nama: 'Rantai Eksklusif', kat: 'Eksklusif', desk: 'Rantai perak dan bulan sabit', harga: 0 },
+  { id: 'x-kucing', nama: 'Kucing Eksklusif', kat: 'Eksklusif', desk: 'Telinga, ekor, dan lonceng', harga: 0 },
+  { id: 'x-anjing', nama: 'Anjing Eksklusif', kat: 'Eksklusif', desk: 'Telinga, pita, dan tulang', harga: 0 }];
+const EKSKLUSIF = BORDER.filter((b) => b.kat === 'Eksklusif').map((b) => b.id);
 
 // Kartu nama: latar animasi di belakang nama. Id diawali 'kn-'.
 export const KARTU = [
@@ -138,7 +150,7 @@ export const pantauPrivasi = (f) => { saatPrivasi = f; };
 const daftarPamer = (l) => (Array.isArray(l) ? l : []).slice(0, 20)
   .filter((x) => x && /^[\w%-]{1,180}$/.test(x.id))
   .map((x) => ({ id: x.id, judul: String(x.judul || '').slice(0, 150), ...(Number.isFinite(Number(x.n)) && x.n !== undefined ? { n: String(x.n).slice(0, 10) } : {}), ...(Number.isFinite(x.t) ? { t: x.t } : {}) }));
-const pribadi = (u) => u && { ...asli(u), pid: idDari(u), privasi: privasi(u), koin: u.koin, punya: u.punya, admin: owner(u), unduh: bolehUnduh(u) };
+const pribadi = (u) => u && { ...asli(u), pid: idDari(u), privasi: privasi(u), koin: u.koin, punya: owner(u) ? [...new Set([...u.punya, ...EKSKLUSIF])] : u.punya, admin: owner(u), unduh: bolehUnduh(u) };
 const tanggal = () => new Date(Date.now()+7*3600000).toISOString().slice(0,10);
 const TAHAP_BACA = [1,5,10,15,20,25,30,35,40,45,50,55,60];
 function hadiahKoin(u, n, jenis) { u.koin = (u.koin || 0) + n; u.riwayatHadiah ||= []; u.riwayatHadiah.push({jenis,n,t:tanggal()}); simpan(); }
@@ -296,6 +308,7 @@ export async function akun(req, res, path) {
       } else {
         const b = [...BORDER, ...KARTU].find((x) => x.id === data.id);
         if (!b) kirim(res, 404, { error: 'Border tidak ada' });
+        else if (EKSKLUSIF.includes(b.id) && !owner(u) && !u.punya.includes(b.id)) kirim(res, 403, { error: 'Border eksklusif, hanya bisa diberikan admin' });
         else if (!u.punya.includes(b.id) && u.koin < b.harga) kirim(res, 400, { error: 'Koin kamu belum cukup' });
         else {
           if (!u.punya.includes(b.id)) { u.koin -= b.harga; u.punya.push(b.id); }
@@ -359,6 +372,14 @@ export async function akun(req, res, path) {
         u.unduh = data.izin;
         dorong(u, { kunci: 'unduh', judul: 'Akses unduh', isi: data.izin ? 'Kamu sekarang bisa mengunduh chapter.' : 'Akses unduh chapter kamu dicabut.', tujuan: 'beranda' });
       }
+      else if (data.aksi === 'border' && typeof data.izin === 'boolean' && EKSKLUSIF.includes(data.border)) {
+        u.punya ||= ['polos'];
+        u.punya = u.punya.filter((x) => x !== data.border);
+        if (data.izin) u.punya.push(data.border);
+        else if (u.border === data.border) { u.border = 'polos'; saatPrivasi(idDari(u), publik(u)); }
+        const nama = BORDER.find((x) => x.id === data.border).nama;
+        dorong(u, { kunci: 'border', judul: 'Border eksklusif', isi: data.izin ? `Kamu mendapat border ${nama}.` : `Border ${nama} dicabut.`, tujuan: 'beranda' });
+      }
       else if (['koin', 'xp'].includes(data.aksi) && Number.isInteger(n) && Math.abs(n) <= 100000) {
         if (data.aksi === 'koin') u.koin = Math.max(0, u.koin + n);
         else {
@@ -371,8 +392,12 @@ export async function akun(req, res, path) {
       simpan();
     }
     kirim(res, 200, Object.entries(users).map(([id, u]) =>
-      ({ id, nama: u.nama, email: u.email || '', xp: u.xp, koin: u.koin, chapter: u.dibaca.length, saya: u === saya, username: u.username || '', unduh: bolehUnduh(u) })));
-  } else if (path === '/api/border') kirim(res, 200, BORDER);
+      ({ id, nama: u.nama, email: u.email || '', xp: u.xp, koin: u.koin, chapter: u.dibaca.length, saya: u === saya, username: u.username || '', unduh: bolehUnduh(u), border: (u.punya || []).filter((x) => EKSKLUSIF.includes(x)) })));
+  } else if (path === '/api/border') {
+    // Border eksklusif hanya terlihat oleh pemiliknya dan owner.
+    const u = cari(req);
+    kirim(res, 200, BORDER.filter((b) => b.kat !== 'Eksklusif' || owner(u) || u?.punya?.includes(b.id)));
+  }
   else if (path === '/api/kartu') kirim(res, 200, KARTU);
   else return false;
   return true;
