@@ -39,7 +39,7 @@ function pasang(el){
   function gambarUlang(){
     const v=el.value,aktif=ada.test(v);
     lapis.style.display=aktif?'flex':'none';
-    el.style.color=aktif?'transparent':'';
+    el.style.webkitTextFillColor=aktif?'transparent':'';
     if(!aktif)return;
     const g=getComputedStyle(el);
     Object.assign(lapis.style,{position:'absolute',pointerEvents:'none',overflow:'hidden',alignItems:'center',whiteSpace:'pre',color:warna,
