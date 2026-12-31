@@ -9,10 +9,12 @@ import * as komiku from './scrape/komiku.js';
 import * as ikiru from './scrape/ikiru.js';
 import * as kiryuu from './scrape/kiryuu.js';
 import { createMerger } from './merge.js';
-import { akun, hadiah, adalahOwner } from './akun.js';
+import { akun, hadiah, adalahOwner, bisaUnduh } from './akun.js';
+import { notif, cekKomikBaru, cekTerjadwal, kirimUmum } from './notif.js';
 import { chat } from './chat.js';
 import { teman } from './teman.js';
 import os from 'node:os';
+import { createHash } from 'node:crypto';
 
 const { request } = voratoon;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -20,9 +22,6 @@ const PORT = process.env.PORT || 3000;
 const PUBLIC = path.join(__dirname, 'public');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.gif': 'image/gif', '.webp': 'image/webp', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json' };
 const sharp = await import('sharp').then((m) => m.default, () => null);
-// Hemat RAM: matikan cache internal sharp dan proses gambar satu per satu.
-sharp?.cache(false);
-sharp?.concurrency(1);
 
 // Sumber data: scraper, hasilnya disimpan sementara di memori agar situs sumber tidak dibanjiri.
 const sources = [
@@ -32,22 +31,6 @@ const sources = [
   { name: 'kiryuu', prefix: 'k', referer: kiryuu.referer, actions: kiryuu.actions }
 ];
 const cache = new Map();
-// Cache dibatasi menurut ukuran, bukan cuma jumlah, supaya RAM tidak habis.
-const BATAS_CACHE = 15e6;
-let ukuranCache = 0;
-function buangCache(key) {
-  const lama = cache.get(key);
-  if (lama) { ukuranCache -= lama.size; cache.delete(key); }
-}
-// JSON.parse membuat salinan teks baru. Tanpa ini, potongan teks hasil scrape bisa menahan seluruh HTML halaman di memori.
-function simpanCache(key, data, expires) {
-  const json = JSON.stringify(data), salinan = JSON.parse(json);
-  buangCache(key);
-  cache.set(key, { data: salinan, expires, size: json.length });
-  ukuranCache += json.length;
-  while (cache.size > 500 || ukuranCache > BATAS_CACHE) buangCache(cache.keys().next().value);
-  return salinan;
-}
 // Data lama (maksimal 1 jam) langsung dipakai sambil diperbarui di belakang layar.
 const pending = new Map();
 async function scrape(source, action, input) {
@@ -58,10 +41,11 @@ async function scrape(source, action, input) {
     const job = (async () => {
       const r = await source.actions[action].run(input);
       if (!r.ok) throw new Error(source.name + ' ' + r.data.message);
+      if (cache.size >= 500) cache.delete(cache.keys().next().value);
       const minutes = action === 'chapter' ? 60 : action === 'detail' || action === 'chapters' ? 15 : 3;
-      const data = simpanCache(key, r.data, Date.now() + minutes * 60 * 1000);
+      cache.set(key, { data: r.data, expires: Date.now() + minutes * 60 * 1000 });
       persist();
-      return data;
+      return r.data;
     })().finally(() => pending.delete(key));
     pending.set(key, job);
   }
@@ -108,7 +92,7 @@ function persist() {
   saving ||= setTimeout(() => {
     saving = null;
     writeFile(CACHE_FILE, JSON.stringify({ cache: [...cache], hosts: [...imageHosts] })).catch((e) => console.error(e.message));
-  }, 60000);
+  }, 5000);
 }
 
 function img(u, source) {
@@ -119,36 +103,67 @@ function img(u, source) {
 const kecil = (u) => u && u + '&w=360';
 // Cover diperkecil jadi WebP; kalau sharp gagal, kirim gambar asli.
 const coverCache = new Map();
-let coverUkuran = 0;
 async function perkecil(key, g) {
   if (!sharp) return g;
   if (!coverCache.has(key)) {
     try {
-      const data = await sharp(g.data).resize({ width: 360, withoutEnlargement: true }).webp({ quality: 75 }).toBuffer();
-      coverUkuran += data.length - (coverCache.get(key)?.data.length || 0);
+      const data = await sharp(g.data).resize({ width: 300, withoutEnlargement: true }).webp({ quality: 68 }).toBuffer();
+      if (coverCache.size >= 600) coverCache.delete(coverCache.keys().next().value);
       coverCache.set(key, { type: 'image/webp', data });
-      // Maks. 25 MB.
-      for (const [k, v] of coverCache) {
-        if (coverUkuran <= 25e6 || k === key) break;
-        coverCache.delete(k);
-        coverUkuran -= v.data.length;
-      }
     } catch { return g; }
   }
   return coverCache.get(key);
+}
+// Halaman chapter dikirim sebagai WebP selebar maksimal 900px. Kalau tidak jadi lebih kecil, pakai aslinya.
+const halamanCache = new Map(), halamanJalan = new Map();
+let halamanUkuran = 0;
+async function ringankan(key, g) {
+  if (!sharp || g.data.length < 100e3 || g.type.startsWith('image/gif')) return g;
+  if (halamanCache.has(key)) return halamanCache.get(key);
+  if (!halamanJalan.has(key)) halamanJalan.set(key, (async () => {
+    let hasil = g;
+    try {
+      const m = await sharp(g.data).metadata();
+      // WebP tidak bisa lebih tinggi dari 16383px.
+      if (m.height * Math.min(1, 900 / m.width) <= 16383) {
+        const data = await sharp(g.data).resize({ width: 900, withoutEnlargement: true }).webp({ quality: 68, effort: 2 }).toBuffer();
+        if (data.length < g.data.length) hasil = { type: 'image/webp', data };
+      }
+    } catch {}
+    halamanCache.set(key, hasil);
+    halamanUkuran += hasil.data.length;
+    for (const [k, v] of halamanCache) {
+      if (halamanUkuran <= 60e6) break;
+      halamanCache.delete(k);
+      halamanUkuran -= v.data.length;
+    }
+    return hasil;
+  })().finally(() => halamanJalan.delete(key)));
+  return halamanJalan.get(key);
+}
+// Unduh sekali walau diminta bersamaan.
+async function muatGambar(target) {
+  if (gambarCache.has(target.href)) return;
+  if (!gambarJalan.has(target.href)) gambarJalan.set(target.href, ambilGambar(target).finally(() => gambarJalan.delete(target.href)));
+  await gambarJalan.get(target.href);
+}
+// Halaman awal disiapkan di server sebelum HP memintanya.
+function siapkanHalaman(urls) {
+  for (const u of urls) {
+    const target = new URL(u);
+    muatGambar(target).then(() => gambarCache.has(target.href) && ringankan(target.href, gambarCache.get(target.href))).catch(() => {});
+  }
 }
 async function image(res, u, w) {
   let target;
   try { target = new URL(u); } catch { return send(res, 400, { error: 'URL tidak valid' }); }
   if (!/^https?:$/.test(target.protocol) || !imageHosts.has(target.host)) return send(res, 403, { error: 'Ditolak' });
-  if (!gambarCache.has(target.href)) {
-    if (!gambarJalan.has(target.href)) gambarJalan.set(target.href, ambilGambar(target).finally(() => gambarJalan.delete(target.href)));
-    await gambarJalan.get(target.href);
-  }
+  await muatGambar(target);
   let g = gambarCache.get(target.href);
   if (g && w) g = await perkecil(target.href, g);
+  else if (g) g = await ringankan(target.href, g);
   if (!g) return send(res, 502, { error: 'Gambar gagal diambil' });
-  res.writeHead(200, { 'Content-Type': g.type, 'Content-Length': g.data.length, 'Cache-Control': 'public, max-age=604800' });
+  res.writeHead(200, { 'Content-Type': g.type, 'Content-Length': g.data.length, 'Cache-Control': 'public, max-age=2592000, immutable' });
   res.end(g.data);
 }
 // Cache gambar di memori (maks. 80 MB, yang terlama dibuang).
@@ -256,21 +271,25 @@ async function api(res, url, id, c, n, req) {
   if (!c) {
     const source = sources.find((s) => s.prefix && id.startsWith(s.prefix + '_')) || sources[0];
     return send(res, 200, {
-      id, judul: d.title, cover: img(d.cover, source), sinopsis: d.synopsis,
+      id, judul: d.title, cover: kecil(img(d.cover, source)), sinopsis: d.synopsis,
       genre: d.genres, tipe: d.type, status: d.status,
       chapters: [...chapters.keys()].sort((a, b) => b - a)
     });
   }
   const copies = c === 'chapters' && chapters.get(n);
   if (!copies) return send(res, 404, { error: 'Chapter tidak ditemukan' });
+  const unduh = url.searchParams.has('unduh');
+  if (unduh && !bisaUnduh(req)) return send(res, 403, { error: 'Belum diberi akses unduh oleh owner' });
   const { source, images } = await merger.pages(copies);
-  if (!url.searchParams.has('pre')) hadiah(req, id + '#' + n);
-  return send(res, 200, { pages: images.map((x) => img(x.url, source)) });
+  if (!unduh && !url.searchParams.has('pre')) hadiah(req, id + '#' + n);
+  const pages = images.map((x) => img(x.url, source));
+  siapkanHalaman(images.slice(0, 4).map((x) => x.url));
+  return send(res, 200, { pages });
 }
 
 try {
   const saved = JSON.parse(await readFile(CACHE_FILE, 'utf8'));
-  for (const [k, v] of saved.cache) simpanCache(k, v.data, v.expires);
+  for (const [k, v] of saved.cache) cache.set(k, v);
   for (const [k, v] of saved.hosts) imageHosts.set(k, v);
 } catch (e) {
   if (e.code !== 'ENOENT') console.error('cache.json:', e.message);
@@ -300,10 +319,38 @@ http.createServer(async (req, res) => {
     res.gzip = /\bgzip\b/.test(req.headers['accept-encoding'] || '');
     const [a, b, id, c, n] = url.pathname.split('/').filter(Boolean);
 
+    if (url.pathname === '/api/pengumuman') {
+      const file = path.join(__dirname, 'pengumuman.json');
+      const baca = () => { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return []; } };
+      if (req.method === 'POST') {
+        if (!adalahOwner(req)) return send(res, 403, { error: 'Khusus owner' });
+        let raw = ''; for await (const part of req) { raw += part; if (raw.length > 5000) return send(res, 413, { error: 'Terlalu panjang' }); }
+        let d; try { d = JSON.parse(raw); } catch { return send(res, 400, { error: 'Data tidak valid' }); }
+        const judul = String(d.judul || '').trim().slice(0, 80), isi = String(d.isi || '').trim().slice(0, 500);
+        if (!judul || !isi) return send(res, 400, { error: 'Judul dan isi wajib diisi' });
+        const data = [{ id: Date.now(), judul, isi, t: Date.now() }, ...baca()].slice(0, 30);
+        fs.writeFileSync(file, JSON.stringify(data));
+        kirimUmum({ id: 'p' + data[0].id, jenis: 'umum', judul, isi: isi.slice(0, 120), tujuan: 'beranda', t: data[0].t });
+        return send(res, 200, data);
+      }
+      if (req.method === 'DELETE') {
+        if (!adalahOwner(req)) return send(res, 403, { error: 'Khusus owner' });
+        const data = baca().filter((x) => String(x.id) !== url.searchParams.get('id'));
+        fs.writeFileSync(file, JSON.stringify(data));
+        return send(res, 200, data);
+      }
+      return send(res, 200, baca());
+    }
+    if (url.pathname === '/api/versi') {
+      const isi = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'public/index.html'));
+      return send(res, 200, { versi: '1.0.0-' + createHash('md5').update(isi).digest('hex').slice(0, 8) });
+    }
     if (url.pathname === '/api/admin/sumber') return adalahOwner(req) ? send(res, 200, await cekSistem()) : send(res, 403, { error: 'Khusus owner' });
     if (await chat(req, res, url.pathname)) return;
     if (await teman(req, res, url.pathname)) return;
     if (await akun(req, res, url.pathname)) return;
+    const versi = () => '1.0.0-' + createHash('md5').update(fs.readFileSync(path.join(PUBLIC, 'index.html'))).digest('hex').slice(0, 8);
+    if (await notif(req, res, url.pathname, versi)) return;
     if (a === 'cover') return await savedCover(res, b);
     if (a === 'img') return await image(res, url.searchParams.get('u'), url.searchParams.has('w'));
     // Genre yang benar-benar muncul di komik yang pernah dibuka.
@@ -336,4 +383,10 @@ http.createServer(async (req, res) => {
   }
   warm();
   setInterval(warm, 3 * 60 * 1000);
+  // Cek chapter baru untuk komik favorit/koleksi.
+  const terbaru = async (id) => Math.max(...(await merger.chapters((await merger.open(id)).found)).keys());
+  const cek = () => cekKomikBaru(terbaru).catch((e) => console.error(e.message));
+  setTimeout(cek, 60000);
+  setInterval(() => cekTerjadwal().catch((e) => console.error(e.message)), 5 * 60 * 1000);
+  setInterval(cek, 30 * 60 * 1000);
 });
